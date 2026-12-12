@@ -1,0 +1,12 @@
+.layout__main { min-height: calc(100vh - var(--header-h)); }
+
+.layout__loading {
+  width: 28px;
+  height: 28px;
+  margin: 30vh auto 0;
+  border: 3px solid var(--accent-soft-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: layout-spin 0.8s linear infinite;
+}
+@keyframes layout-spin { to { transform: rotate(360deg); } }

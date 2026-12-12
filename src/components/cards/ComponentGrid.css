@@ -1,0 +1,11 @@
+.cgrid { display: grid; gap: var(--space-6); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cgrid > li { display: flex; }
+.cgrid > li > * { width: 100%; }
+.cgrid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+@media (max-width: 1100px) {
+  .cgrid, .cgrid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .cgrid, .cgrid--4 { grid-template-columns: minmax(0, 1fr); }
+}
