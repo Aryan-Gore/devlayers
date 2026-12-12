@@ -1,0 +1,16 @@
+.phase { padding-block: var(--space-24); }
+.phase__inner { display: grid; justify-items: start; gap: var(--space-4); max-width: 820px; }
+.phase__title { font-size: var(--text-4xl); }
+.phase__desc { max-width: 60ch; font-size: var(--text-lg); }
+.phase__back { margin-top: var(--space-4); }
+.phase__panel {
+  width: 100%;
+  margin-top: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-subtle);
+  color: var(--text-label);
+}
+.phase__panel strong { color: var(--text-strong); }
+.phase__preview { width: 100%; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); }

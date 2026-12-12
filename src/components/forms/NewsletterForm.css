@@ -1,0 +1,7 @@
+.newsletter { width: 100%; max-width: 460px; }
+.newsletter__field { display: flex; gap: var(--space-3); }
+.newsletter__feedback { min-height: 24px; margin-top: var(--space-3); text-align: left; }
+
+@media (max-width: 520px) {
+  .newsletter__field { flex-direction: column; }
+}
