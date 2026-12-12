@@ -1,0 +1,6 @@
+.categories__grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.categories__grid > li { display: flex; }
+.categories__grid > li > * { width: 100%; }
+
+@media (max-width: 960px) { .categories__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .categories__grid { grid-template-columns: minmax(0, 1fr); } }
