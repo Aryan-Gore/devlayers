@@ -1,59 +1,37 @@
+import Seo from '../components/common/Seo';
 import Hero from '../components/home/Hero';
+import PopularCategories from '../components/home/PopularCategories';
 import ComponentSection from '../components/home/ComponentSection';
-import CategoriesSection from '../components/home/CategoriesSection';
-import BenefitsSection from '../components/home/BenefitsSection';
-import TestimonialsSection from '../components/home/TestimonialsSection';
-import CtaSection from '../components/home/CtaSection';
-import useDocumentTitle from '../hooks/useDocumentTitle';
-import { getFeaturedComponents, getPopularComponents, getRecentComponents } from '../services/catalogService';
+import HowItWorks from '../components/home/HowItWorks';
+import { exploreHref } from '../utils/queryParams';
 
-// The catalog is static in the MVP, so compute the lists once at module load.
-const featured = getFeaturedComponents(3);
-const recent = getRecentComponents(4);
-const popular = getPopularComponents(4);
+const FEATURED_QUERY = { featured: true, sort: 'popular', limit: 6 };
+const RECENT_QUERY = { sort: 'newest', limit: 6 };
 
 export default function Home() {
-  useDocumentTitle();
-
   return (
     <>
+      <Seo path="/" />
       <Hero />
-
+      <PopularCategories />
       <ComponentSection
         id="featured"
+        subtle
         eyebrow="Featured"
-        title="Hand-picked components"
-        description="Polished, accessible and ready to drop into your next project."
-        components={featured}
-        linkLabel="Browse all components"
+        title="Featured components"
+        description="Hand-picked, well-documented components to start with."
+        action={{ label: 'View all components', to: '/explore' }}
+        query={FEATURED_QUERY}
       />
-
-      <CategoriesSection />
-
       <ComponentSection
         id="recent"
-        eyebrow="Just added"
+        eyebrow="New"
         title="Recently added"
-        description="Fresh from the community and the DevLayers team."
-        components={recent}
-        columns={4}
-        linkLabel="See what’s new"
+        description="The newest additions to the library."
+        action={{ label: 'See newest first', to: exploreHref({ sort: 'newest' }) }}
+        query={RECENT_QUERY}
       />
-
-      <ComponentSection
-        id="popular"
-        eyebrow="Most loved"
-        title="Popular components"
-        description="The components developers copy the most."
-        components={popular}
-        columns={4}
-        linkLabel="View popular"
-        subtle
-      />
-
-      <BenefitsSection />
-      <TestimonialsSection />
-      <CtaSection />
+      <HowItWorks />
     </>
   );
 }

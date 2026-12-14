@@ -1,22 +1,19 @@
-import { Link } from 'react-router-dom';
-import Icon from '../components/common/Icon';
-import useDocumentTitle from '../hooks/useDocumentTitle';
-import '../components/common/PhasePlaceholder.css';
+import Seo from '../components/common/Seo';
+import StateMessage from '../components/common/StateMessage';
 
-export default function NotFound() {
-  useDocumentTitle('Page not found');
-
+/** Shown for unknown URLs (/404 and *) and, via props, for unknown component slugs. */
+export default function NotFound({
+  title = 'Page not found',
+  description = 'The page you’re looking for doesn’t exist or may have moved.',
+  actions = [
+    { label: 'Go to homepage', to: '/', variant: 'primary', icon: 'home' },
+    { label: 'Explore components', to: '/explore', variant: 'secondary', icon: 'search' },
+  ],
+}) {
   return (
-    <section className="phase">
-      <div className="container phase__inner">
-        <span className="badge badge--accent">404</span>
-        <h1 className="phase__title">Page not found</h1>
-        <p className="phase__desc">The page you’re looking for doesn’t exist or has moved.</p>
-        <Link to="/" className="btn btn--primary">
-          <Icon name="arrowLeft" size={18} />
-          Back to homepage
-        </Link>
-      </div>
-    </section>
+    <div className="container" style={{ paddingBlock: 'var(--space-16)' }}>
+      <Seo title={title} noindex path="/404" />
+      <StateMessage icon="searchX" headingLevel={1} title={title} description={description} actions={actions} />
+    </div>
   );
 }

@@ -1,27 +1,23 @@
-import { Link } from 'react-router-dom';
-import ComponentGrid from '../cards/ComponentGrid';
-import Icon from '../common/Icon';
-import cx from '../../utils/cx';
+import AsyncSection from './AsyncSection';
+import ComponentGrid, { ComponentGridSkeleton } from '../cards/ComponentGrid';
+import useComponents from '../../hooks/useComponents';
 
-/** A titled homepage section that renders a grid of catalog components. */
-export default function ComponentSection({ id, eyebrow, title, description, components, columns = 3, to = '/explore', linkLabel = 'View all', subtle = false }) {
-  const headingId = `${id}-title`;
+/** Featured / Recently added: a short, fixed list of components loaded through the service layer. */
+export default function ComponentSection({ id, eyebrow, title, description, action, query, subtle }) {
+  const request = useComponents(query);
+
   return (
-    <section id={id} className={cx('section', subtle && 'section--subtle')} aria-labelledby={headingId}>
-      <div className="container">
-        <header className="section__header">
-          <div>
-            <p className="section__eyebrow">{eyebrow}</p>
-            <h2 id={headingId} className="section__title">{title}</h2>
-            {description && <p className="section__desc">{description}</p>}
-          </div>
-          <Link to={to} className="link-arrow">
-            {linkLabel}
-            <Icon name="arrowRight" size={18} />
-          </Link>
-        </header>
-        <ComponentGrid components={components} columns={columns} />
-      </div>
-    </section>
+    <AsyncSection
+      id={id}
+      eyebrow={eyebrow}
+      title={title}
+      description={description}
+      action={action}
+      subtle={subtle}
+      request={{ ...request, data: request.components }}
+      skeleton={<ComponentGridSkeleton count={query.limit} />}
+    >
+      {(components) => <ComponentGrid components={components} label={title} />}
+    </AsyncSection>
   );
 }

@@ -1,0 +1,6 @@
+.how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
+.how__step { padding: var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.how__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-md); background: var(--accent-soft); color: var(--accent-text); }
+.how__title { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-xl); }
+.how__title span { color: var(--accent-text); }
+@media (max-width: 760px) { .how { grid-template-columns: minmax(0, 1fr); } }

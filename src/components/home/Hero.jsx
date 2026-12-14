@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import SearchBar from '../common/SearchBar';
+import SearchBar from '../search/SearchBar';
 import Icon from '../common/Icon';
-import { getCatalogStats } from '../../services/catalogService';
+import { getCatalogStats } from '../../services/componentService';
+import useAsync from '../../hooks/useAsync';
+import { exploreHref } from '../../utils/queryParams';
 import './Hero.css';
 
 const SUGGESTIONS = ['Button', 'Modal', 'Navbar', 'Table', 'Form'];
@@ -21,9 +23,9 @@ const CODE_LINES = [
 export default function Hero() {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
-  const stats = getCatalogStats();
+  const { data: stats } = useAsync(getCatalogStats, []);
 
-  const search = (q) => navigate(q ? `/explore?q=${encodeURIComponent(q)}` : '/explore');
+  const search = (q) => navigate(exploreHref({ search: q }));
 
   return (
     <section className="hero" aria-labelledby="hero-title">
@@ -31,7 +33,7 @@ export default function Hero() {
         <div className="hero__copy">
           <span className="hero__badge">
             <Icon name="layers" size={14} />
-            Open, community-driven component library
+            Open UI component library
           </span>
 
           <h1 id="hero-title" className="hero__title">
@@ -41,8 +43,8 @@ export default function Hero() {
           </h1>
 
           <p className="hero__desc">
-            Discover production-ready UI components, preview them live, customize them and copy clean
-            HTML, CSS, JavaScript or React code straight into your project.
+            Discover reusable UI components, preview them live and copy clean HTML, CSS, JavaScript or
+            React code straight into your project.
           </p>
 
           <div className="hero__search">
@@ -58,7 +60,7 @@ export default function Hero() {
             <p className="hero__suggest">
               <span>Try:</span>
               {SUGGESTIONS.map((term) => (
-                <Link key={term} to={`/explore?q=${encodeURIComponent(term)}`}>{term}</Link>
+                <Link key={term} to={exploreHref({ search: term })}>{term}</Link>
               ))}
             </p>
           </div>
@@ -68,13 +70,14 @@ export default function Hero() {
               Explore Components
               <Icon name="arrowRight" size={18} />
             </Link>
-            <Link to="/submit" className="btn btn--ghost-light btn--lg">Submit yours</Link>
+            <Link to="/#categories" className="btn btn--ghost-light btn--lg">Browse categories</Link>
           </div>
 
-          <dl className="hero__stats">
-            <div><dt>Components</dt><dd>{stats.components}</dd></div>
-            <div><dt>Categories</dt><dd>{stats.categories}</dd></div>
-            <div><dt>Frameworks</dt><dd>{stats.frameworks}</dd></div>
+          {/* Real numbers computed from the catalog; hidden (not faked) until loaded. */}
+          <dl className="hero__stats" aria-label="Catalog statistics">
+            <div><dt>Components</dt><dd>{stats?.components ?? '\u00a0'}</dd></div>
+            <div><dt>Categories</dt><dd>{stats?.categories ?? '\u00a0'}</dd></div>
+            <div><dt>Frameworks</dt><dd>{stats?.frameworks ?? '\u00a0'}</dd></div>
           </dl>
         </div>
 

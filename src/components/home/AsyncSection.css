@@ -1,0 +1,2 @@
+/* Reserve space so late-loading sections don't shift the layout. */
+.section .cgrid { min-height: 120px; }
