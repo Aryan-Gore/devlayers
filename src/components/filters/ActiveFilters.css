@@ -1,0 +1,26 @@
+.activefilters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+
+.activefilters__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 12px;
+  border: 1px solid var(--accent-ring);
+  border-radius: var(--radius-full);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.activefilters__chip:hover { background: var(--accent-soft-strong); }
+
+.activefilters__all {
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-label);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.activefilters__all:hover { color: var(--accent-text); }

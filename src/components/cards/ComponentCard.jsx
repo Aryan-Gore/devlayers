@@ -1,43 +1,49 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import PreviewFrame from '../preview/PreviewFrame';
+import FavoriteButton from './FavoriteButton';
 import Icon from '../common/Icon';
-import { formatCompact } from '../../utils/format';
 import './ComponentCard.css';
 
 /**
- * Catalog card. The title link is stretched over the whole card (::after) so the
- * entire card is one keyboard-focusable target, while the sandboxed thumbnail
- * stays purely decorative.
+ * Presentational catalog card: it renders the component summary it is given
+ * and holds no filtering or business logic. The single "View details" link is
+ * stretched over the whole card, so the card is one keyboard target.
+ * `linkState` is forwarded to the details route (used for "Back to Explore").
  */
-function ComponentCard({ component }) {
-  const { id, name, description, category, frameworks, stats, code } = component;
+function ComponentCard({ component, linkState }) {
+  const { id, slug, name, description, category, frameworks, author, code, previewType } = component;
 
   return (
     <article className="ccard">
       <div className="ccard__preview">
-        <PreviewFrame code={code} title={name} />
+        <PreviewFrame code={code} title={name} previewType={previewType} />
       </div>
 
       <div className="ccard__body">
         <p className="ccard__category">{category}</p>
-        <h3 className="ccard__title">
-          <Link to={`/components/${id}`} className="ccard__link">{name}</Link>
-        </h3>
+        <h3 className="ccard__title">{name}</h3>
         <p className="ccard__desc">{description}</p>
 
+        <ul className="ccard__frameworks" aria-label="Available implementations">
+          {frameworks.map((framework) => (
+            <li key={framework} className="badge">{framework}</li>
+          ))}
+        </ul>
+
         <div className="ccard__footer">
-          <ul className="ccard__frameworks" aria-label="Frameworks">
-            {frameworks.map((fw) => (
-              <li key={fw} className="badge">{fw}</li>
-            ))}
-          </ul>
-          <span className="ccard__likes" title={`${stats.likes.toLocaleString()} likes`}>
-            <Icon name="heart" size={15} />
-            {formatCompact(stats.likes)}
+          <span className="ccard__author">
+            <Icon name="user" size={14} />
+            {author}
           </span>
+          <Link to={`/components/${slug}`} state={linkState} className="ccard__link" aria-label={`View details for ${name}`}>
+            View details
+            <Icon name="arrowRight" size={16} />
+          </Link>
         </div>
       </div>
+
+      <FavoriteButton id={id} name={name} className="ccard__fav" />
     </article>
   );
 }

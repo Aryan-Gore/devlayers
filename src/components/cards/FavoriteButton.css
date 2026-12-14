@@ -1,0 +1,17 @@
+.fav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text-label);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.fav:hover { border-color: var(--accent-ring); color: var(--accent-text); background: var(--accent-soft); }
+.fav.is-active { border-color: var(--accent-ring); background: var(--accent-soft); color: var(--accent-text); }
+
+.fav--labelled { width: auto; height: 40px; padding-inline: var(--space-4); border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: 600; }

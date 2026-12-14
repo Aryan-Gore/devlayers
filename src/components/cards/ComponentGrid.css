@@ -1,7 +1,8 @@
-.cgrid { display: grid; gap: var(--space-6); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cgrid { display: grid; gap: var(--space-6); grid-template-columns: repeat(3, minmax(0, 1fr)); transition: opacity var(--dur) var(--ease); }
 .cgrid > li { display: flex; }
 .cgrid > li > * { width: 100%; }
 .cgrid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cgrid.is-busy { opacity: 0.55; pointer-events: none; }
 
 @media (max-width: 1100px) {
   .cgrid, .cgrid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -9,3 +10,18 @@
 @media (max-width: 640px) {
   .cgrid, .cgrid--4 { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Skeleton card: matches ComponentCard's structure and height. */
+.cskel {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.cskel__preview { aspect-ratio: 16 / 10; border-radius: 0; }
+.cskel__body { display: grid; gap: var(--space-3); padding: var(--space-5); min-height: 178px; align-content: start; }
+.cskel__line { height: 14px; }
+.cskel__line--tiny { width: 30%; height: 11px; }
+.cskel__line--title { width: 55%; height: 20px; }
+.cskel__line--short { width: 70%; }
