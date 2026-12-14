@@ -1,0 +1,69 @@
+.dl-acc {
+  width: 420px;
+  max-width: 100%;
+  border: 1px solid #E5E7EB;
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.dl-acc__item {
+  margin: 0;
+  border-top: 1px solid #E5E7EB;
+}
+
+.dl-acc__item:first-child { border-top: 0; }
+
+.dl-acc__btn {
+  position: relative;
+  width: 100%;
+  padding: 16px 48px 16px 20px;
+  border: 0;
+  background: #fff;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+
+.dl-acc__btn:hover { background: #F9FAFB; }
+.dl-acc__btn:focus-visible { outline: 3px solid #FECDD3; outline-offset: -3px; }
+
+.dl-acc__btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 22px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid #6B7280;
+  border-bottom: 2px solid #6B7280;
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 200ms ease;
+}
+
+.dl-acc__btn[aria-expanded='true'] { color: #BE123C; }
+.dl-acc__btn[aria-expanded='true']::after { transform: translateY(-30%) rotate(-135deg); border-color: #BE123C; }
+
+.dl-acc__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms ease;
+}
+
+.dl-acc__panel.is-open { grid-template-rows: 1fr; }
+.dl-acc__panel > div { overflow: hidden; }
+
+.dl-acc__panel p {
+  margin: 0;
+  padding: 0 20px 18px;
+  color: #4B5563;
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-acc__panel,
+  .dl-acc__btn::after { transition: none; }
+}

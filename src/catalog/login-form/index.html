@@ -1,0 +1,18 @@
+<form class="dl-form" novalidate>
+  <h3 class="dl-form__title">Welcome back</h3>
+
+  <label class="dl-form__field">
+    <span>Email</span>
+    <input type="email" name="email" placeholder="you@company.com" autocomplete="email" aria-describedby="email-error">
+    <small id="email-error" class="dl-form__error"></small>
+  </label>
+
+  <label class="dl-form__field">
+    <span>Password</span>
+    <input type="password" name="password" placeholder="At least 8 characters" autocomplete="current-password" aria-describedby="password-error">
+    <small id="password-error" class="dl-form__error"></small>
+  </label>
+
+  <button class="dl-form__submit" type="submit">Sign in</button>
+  <p class="dl-form__success" role="status"></p>
+</form>

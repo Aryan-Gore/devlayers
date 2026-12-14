@@ -1,0 +1,18 @@
+{
+  "id": "cmp-014",
+  "name": "Simple Footer",
+  "description": "A tidy multi-column footer with link groups and an auto-updating year.",
+  "category": "Layouts",
+  "tags": [
+    "footer",
+    "links",
+    "layout",
+    "site"
+  ],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-09-25",
+  "popularity": 400,
+  "featured": false,
+  "previewType": "wide"
+}

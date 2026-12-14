@@ -1,0 +1,18 @@
+{
+  "id": "cmp-015",
+  "name": "Animated Bar Chart",
+  "description": "A dependency-free bar chart rendered from data with hover values.",
+  "category": "Dashboards",
+  "tags": [
+    "chart",
+    "bar",
+    "data",
+    "visualization"
+  ],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-11",
+  "popularity": 590,
+  "featured": false,
+  "previewType": "card"
+}

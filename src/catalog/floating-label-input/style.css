@@ -1,0 +1,64 @@
+.dl-float {
+  position: relative;
+  width: 320px;
+}
+
+.dl-float__input {
+  width: 100%;
+  height: 56px;
+  padding: 22px 16px 6px;
+  border: 1px solid #D1D5DB;
+  border-radius: 12px;
+  background: #fff;
+  color: #111827;
+  font-size: 16px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.dl-float__input:focus {
+  outline: none;
+  border-color: #E11D48;
+  box-shadow: 0 0 0 4px #FECDD3;
+}
+
+.dl-float__label {
+  position: absolute;
+  top: 17px;
+  left: 17px;
+  color: #6B7280;
+  font-size: 16px;
+  pointer-events: none;
+  transform-origin: left top;
+  transition: transform 160ms ease, color 160ms ease;
+}
+
+.dl-float__input:focus + .dl-float__label,
+.dl-float__input:not(:placeholder-shown) + .dl-float__label {
+  transform: translateY(-11px) scale(0.78);
+}
+
+.dl-float__input:focus + .dl-float__label {
+  color: #BE123C;
+}
+
+.dl-float__input[aria-invalid='true'] {
+  border-color: #BE123C;
+}
+
+.dl-float__msg {
+  margin: 8px 4px 0;
+  color: #4B5563;
+  font-size: 13px;
+}
+
+.dl-float__input[aria-invalid='true'] ~ .dl-float__msg {
+  color: #BE123C;
+}
+
+.dl-float__input[data-valid='true'] ~ .dl-float__msg {
+  color: #15803D;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-float__label { transition: none; }
+}

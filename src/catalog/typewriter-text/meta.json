@@ -1,0 +1,13 @@
+{
+  "id": "cmp-026",
+  "name": "Typewriter Text",
+  "description": "A headline that types and erases rotating phrases, with a blinking caret and reduced-motion support.",
+  "category": "Animations",
+  "tags": ["animation", "typewriter", "text", "headline"],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-08",
+  "popularity": 510,
+  "featured": false,
+  "previewType": "inline"
+}

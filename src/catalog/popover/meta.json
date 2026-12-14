@@ -1,0 +1,13 @@
+{
+  "id": "cmp-024",
+  "name": "Click Popover",
+  "description": "A click-to-open popover card with arrow, outside-click dismissal and Escape support.",
+  "category": "Tooltips",
+  "tags": ["popover", "tooltip", "card", "overlay"],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-04",
+  "popularity": 470,
+  "featured": false,
+  "previewType": "overlay"
+}

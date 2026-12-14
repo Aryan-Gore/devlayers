@@ -1,0 +1,63 @@
+.dl-tabs {
+  width: 420px;
+  max-width: 100%;
+  border: 1px solid #E5E7EB;
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.dl-tabs__list {
+  display: flex;
+  gap: 4px;
+  padding: 0 12px;
+  border-bottom: 1px solid #E5E7EB;
+  background: #F9FAFB;
+}
+
+.dl-tabs [role='tab'] {
+  position: relative;
+  padding: 14px 14px;
+  border: 0;
+  background: transparent;
+  color: #4B5563;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.dl-tabs [role='tab']:hover {
+  color: #111827;
+}
+
+.dl-tabs [role='tab'][aria-selected='true'] {
+  color: #BE123C;
+}
+
+.dl-tabs [role='tab'][aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: #E11D48;
+}
+
+.dl-tabs [role='tab']:focus-visible,
+.dl-tabs [role='tabpanel']:focus-visible {
+  outline: 3px solid #FECDD3;
+  outline-offset: -3px;
+}
+
+.dl-tabs [role='tabpanel'] {
+  padding: 22px 20px;
+  color: #374151;
+  font-size: 14px;
+}
+
+.dl-tabs [role='tabpanel'] p {
+  margin: 0;
+}

@@ -1,0 +1,41 @@
+.dl-seg {
+  display: inline-flex;
+  padding: 4px;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  background: #F3F4F6;
+}
+
+.dl-seg button {
+  padding: 8px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #4B5563;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.dl-seg button:hover {
+  color: #111827;
+}
+
+.dl-seg button[aria-pressed='true'] {
+  background: #fff;
+  color: #BE123C;
+  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.12);
+}
+
+.dl-seg button:focus-visible {
+  outline: 3px solid #FECDD3;
+  outline-offset: 1px;
+}
+
+.dl-seg__out {
+  margin: 14px 0 0;
+  color: #4B5563;
+  font-size: 13px;
+  text-align: center;
+}

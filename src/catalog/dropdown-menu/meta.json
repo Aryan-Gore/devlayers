@@ -1,0 +1,18 @@
+{
+  "id": "cmp-008",
+  "name": "Dropdown Menu",
+  "description": "A click-to-open action menu that closes on outside click or Escape.",
+  "category": "Advanced Components",
+  "tags": [
+    "dropdown",
+    "menu",
+    "actions",
+    "popover"
+  ],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-11-11",
+  "popularity": 720,
+  "featured": false,
+  "previewType": "overlay"
+}

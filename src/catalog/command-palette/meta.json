@@ -1,0 +1,13 @@
+{
+  "id": "cmp-031",
+  "name": "Command Palette",
+  "description": "A searchable command menu opened with Ctrl or Cmd + K, with live filtering and full keyboard navigation.",
+  "category": "Advanced Components",
+  "tags": ["command", "palette", "search", "keyboard"],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-11",
+  "popularity": 770,
+  "featured": true,
+  "previewType": "overlay"
+}

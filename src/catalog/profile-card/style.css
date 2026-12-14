@@ -1,0 +1,82 @@
+.dl-profile {
+  width: 290px;
+  padding: 28px 24px 24px;
+  border: 1px solid #E5E7EB;
+  border-radius: 18px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.06);
+}
+
+.dl-profile__avatar {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #FFE4E6;
+  color: #BE123C;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.dl-profile__name {
+  margin: 0;
+  font-size: 19px;
+}
+
+.dl-profile__role {
+  margin: 4px 0 20px;
+  color: #4B5563;
+  font-size: 14px;
+}
+
+.dl-profile__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0 0 22px;
+  padding: 14px 0;
+  border-block: 1px solid #F3F4F6;
+}
+
+.dl-profile__stats dt {
+  color: #6B7280;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dl-profile__stats dd {
+  margin: 2px 0 0;
+  color: #111827;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.dl-profile__follow {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #E11D48;
+  border-radius: 10px;
+  background: #E11D48;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.dl-profile__follow:hover {
+  background: #BE123C;
+}
+
+.dl-profile__follow[aria-pressed='true'] {
+  background: #fff;
+  color: #BE123C;
+}
+
+.dl-profile__follow:focus-visible {
+  outline: 3px solid #FECDD3;
+  outline-offset: 2px;
+}

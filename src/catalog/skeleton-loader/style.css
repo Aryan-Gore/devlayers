@@ -1,0 +1,73 @@
+.dl-skel {
+  width: 320px;
+  display: grid;
+  gap: 16px;
+}
+
+.dl-skel__card {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid #E5E7EB;
+  border-radius: 16px;
+  background: #fff;
+  min-height: 190px;
+  align-content: start;
+}
+
+.dl-skel__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.dl-skel__lines {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+}
+
+.dl-skel__block {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #F3F4F6 25%, #E5E7EB 50%, #F3F4F6 75%);
+  background-size: 200% 100%;
+  animation: dl-skel-shimmer 1.4s linear infinite;
+}
+
+.dl-skel__avatar { width: 44px; height: 44px; border-radius: 50%; flex: none; }
+.dl-skel__line { height: 12px; }
+.dl-skel__line--short { width: 60%; }
+.dl-skel__line--tiny { width: 35%; height: 10px; }
+
+.dl-skel__real {
+  display: grid;
+  gap: 6px;
+  color: #374151;
+  font-size: 14px;
+}
+
+.dl-skel__real strong { color: #111827; font-size: 16px; }
+.dl-skel__real p { margin: 8px 0 0; }
+
+.dl-skel__btn {
+  justify-self: start;
+  padding: 9px 16px;
+  border: 1px solid #D1D5DB;
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dl-skel__btn:hover { background: #F3F4F6; }
+.dl-skel__btn:focus-visible { outline: 3px solid #FECDD3; outline-offset: 2px; }
+
+@keyframes dl-skel-shimmer {
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-skel__block { animation: none; }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "cmp-007",
+  "name": "CSS Tooltip",
+  "description": "A keyboard-accessible tooltip in four positions with zero JavaScript.",
+  "category": "Tooltips",
+  "tags": [
+    "tooltip",
+    "hint",
+    "popover",
+    "css"
+  ],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-09-30",
+  "popularity": 540,
+  "featured": false,
+  "previewType": "inline"
+}

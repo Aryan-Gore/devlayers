@@ -1,0 +1,53 @@
+.dl-spot {
+  --dl-spot-x: -200px;
+  --dl-spot-y: -200px;
+  --dl-spot-color: 244, 63, 94;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  align-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  padding: 28px;
+  background: #0B0F19;
+  overflow: hidden;
+}
+
+.dl-spot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    260px circle at var(--dl-spot-x) var(--dl-spot-y),
+    rgba(var(--dl-spot-color), 0.2),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.dl-spot__tile {
+  position: relative;
+  padding: 22px 18px;
+  border: 1px solid #1F2937;
+  border-radius: 14px;
+  background: rgba(17, 24, 39, 0.7);
+  color: #D1D5DB;
+}
+
+.dl-spot__tile h3 {
+  margin: 0 0 6px;
+  color: #fff;
+  font-size: 17px;
+}
+
+.dl-spot__tile p {
+  margin: 0;
+  font-size: 13px;
+  color: #9CA3AF;
+}
+
+@media (max-width: 560px) {
+  .dl-spot { grid-template-columns: 1fr; }
+}

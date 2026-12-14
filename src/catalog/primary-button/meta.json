@@ -1,0 +1,18 @@
+{
+  "id": "cmp-001",
+  "name": "Primary Button",
+  "description": "A reusable primary action button with hover, focus and pressed states.",
+  "category": "Buttons",
+  "tags": [
+    "button",
+    "primary",
+    "cta",
+    "action"
+  ],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-11-02",
+  "popularity": 940,
+  "featured": true,
+  "previewType": "inline"
+}

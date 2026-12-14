@@ -1,0 +1,13 @@
+{
+  "id": "cmp-028",
+  "name": "Sidebar App Layout",
+  "description": "A responsive application shell with a collapsible sidebar, top bar and main content area.",
+  "category": "Layouts",
+  "tags": ["layout", "sidebar", "app-shell", "responsive"],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-02",
+  "popularity": 740,
+  "featured": false,
+  "previewType": "full"
+}

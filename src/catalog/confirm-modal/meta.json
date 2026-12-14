@@ -1,0 +1,18 @@
+{
+  "id": "cmp-005",
+  "name": "Confirm Modal",
+  "description": "An accessible confirmation dialog with overlay, Escape to close and focus handling.",
+  "category": "Modals",
+  "tags": [
+    "modal",
+    "dialog",
+    "confirm",
+    "overlay"
+  ],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-10-21",
+  "popularity": 700,
+  "featured": false,
+  "previewType": "overlay"
+}

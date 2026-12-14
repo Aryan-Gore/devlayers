@@ -1,0 +1,13 @@
+{
+  "id": "cmp-019",
+  "name": "Accessible Tabs",
+  "description": "Keyboard-navigable tabs following the WAI-ARIA pattern, with arrow keys, Home and End support.",
+  "category": "Navigation",
+  "tags": ["tabs", "navigation", "aria", "keyboard"],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-06",
+  "popularity": 690,
+  "featured": false,
+  "previewType": "card"
+}

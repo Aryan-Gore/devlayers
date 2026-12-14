@@ -1,0 +1,18 @@
+{
+  "id": "cmp-012",
+  "name": "Fading Grid Background",
+  "description": "A subtle line grid that fades toward the edges, built with CSS only.",
+  "category": "Background Effects",
+  "tags": [
+    "background",
+    "grid",
+    "pattern",
+    "hero"
+  ],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-10",
+  "popularity": 560,
+  "featured": true,
+  "previewType": "full"
+}

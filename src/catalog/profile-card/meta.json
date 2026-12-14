@@ -1,0 +1,13 @@
+{
+  "id": "cmp-018",
+  "name": "Profile Card",
+  "description": "A compact team-member card with avatar initials, role, stats and a follow toggle.",
+  "category": "Cards",
+  "tags": ["card", "profile", "avatar", "team"],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-01",
+  "popularity": 720,
+  "featured": false,
+  "previewType": "card"
+}

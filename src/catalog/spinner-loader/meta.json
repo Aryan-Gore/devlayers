@@ -1,0 +1,18 @@
+{
+  "id": "cmp-006",
+  "name": "Spinner Loaders",
+  "description": "Three lightweight pure-CSS loaders: ring, dots and progress bar.",
+  "category": "Loaders",
+  "tags": [
+    "loader",
+    "spinner",
+    "loading",
+    "css"
+  ],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-10-09",
+  "popularity": 610,
+  "featured": false,
+  "previewType": "inline"
+}

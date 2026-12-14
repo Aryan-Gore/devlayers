@@ -1,0 +1,16 @@
+<div class="dl-tabs">
+  <div class="dl-tabs__list" role="tablist" aria-label="Project sections">
+    <button role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" type="button">Overview</button>
+    <button role="tab" id="tab-activity" aria-controls="panel-activity" aria-selected="false" tabindex="-1" type="button">Activity</button>
+    <button role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1" type="button">Settings</button>
+  </div>
+  <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0">
+    <p>A summary of the project: status, owners and the next milestone.</p>
+  </div>
+  <div role="tabpanel" id="panel-activity" aria-labelledby="tab-activity" tabindex="0" hidden>
+    <p>Recent commits, reviews and deployments appear here.</p>
+  </div>
+  <div role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
+    <p>Manage members, integrations and notification preferences.</p>
+  </div>
+</div>

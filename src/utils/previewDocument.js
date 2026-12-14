@@ -1,15 +1,20 @@
 /**
  * Builds the complete HTML document that is loaded into a sandboxed iframe.
  *
- * Security model (see PreviewFrame):
+ * Security model (see components/preview/PreviewFrame):
  *  - The iframe uses sandbox="allow-scripts" WITHOUT allow-same-origin, so the
  *    document gets an opaque origin and cannot touch the app's DOM, cookies or
- *    localStorage, even though it runs JavaScript.
+ *    localStorage even though it runs JavaScript.
  *  - The CSP below blocks network access, nested frames, form posts and any
- *    external resources. Previews can only use inline code and data: URIs.
+ *    external resource. Previews can only use inline code and data: URIs.
+ *  - User code is only ever placed inside <style>/<script> text, with closing
+ *    tags neutralised, and is never evaluated in the parent window.
+ *
+ * This is defence in depth for a public FRONTEND app. It is not a server-side
+ * moderation system: community code will need review before Phase 6+.
  */
 
-const CSP = [
+export const PREVIEW_CSP = [
   "default-src 'none'",
   "style-src 'unsafe-inline'",
   "script-src 'unsafe-inline'",
@@ -21,51 +26,43 @@ const CSP = [
   "base-uri 'none'",
 ].join('; ');
 
-const BASE_CSS = `
+const CANVAS_FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
+
+function baseCss({ flush }) {
+  return `
 *,*::before,*::after{box-sizing:border-box}
-html,body{margin:0}
+html,body{margin:0;height:100%}
 body{
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:24px;
+  ${flush ? 'display:block;padding:0;' : 'display:flex;align-items:center;justify-content:center;padding:24px;'}
+  min-height:100%;
   background:#F9FAFB;
   color:#111827;
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-family:${CANVAS_FONT};
   line-height:1.5;
 }
 button,input,select,textarea{font:inherit}
 `;
+}
 
-/** Prevents user code from closing our own <script>/<style> wrappers early. */
+/** Prevents code from closing our own <script>/<style> wrapper early. */
 function escapeClosing(source, tag) {
   return String(source ?? '').replace(new RegExp(`</(${tag})`, 'gi'), '<\\/$1');
 }
 
 /**
  * @param {{html?: string, css?: string, javascript?: string}} code
- * @param {{cssVars?: Record<string,string>}} [options] CSS custom properties applied to :root
+ * @param {{flush?: boolean}} [options]
  */
-export function buildPreviewDocument(code = {}, { cssVars } = {}) {
-  const vars = cssVars
-    ? `:root{${Object.entries(cssVars)
-        .filter(([k]) => /^--[\w-]+$/.test(k))
-        .map(([k, v]) => `${k}:${String(v).replace(/[;{}<>]/g, '')}`)
-        .join(';')}}`
-    : '';
-
-  const script = code.javascript
-    ? `<script>\n${escapeClosing(code.javascript, 'script')}\n</script>`
-    : '';
+export function buildPreviewDocument(code = {}, { flush = false } = {}) {
+  const script = code.javascript ? `<script>\n${escapeClosing(code.javascript, 'script')}\n</script>` : '';
 
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="${CSP}">
+<meta http-equiv="Content-Security-Policy" content="${PREVIEW_CSP}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>${BASE_CSS}${vars}</style>
+<style>${baseCss({ flush })}</style>
 <style>${escapeClosing(code.css, 'style')}</style>
 </head>
 <body>

@@ -1,0 +1,13 @@
+{
+  "id": "cmp-027",
+  "name": "Bento Grid",
+  "description": "A responsive bento-style feature grid with mixed tile sizes that collapses cleanly on small screens.",
+  "category": "Layouts",
+  "tags": ["layout", "grid", "bento", "responsive"],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-12",
+  "popularity": 680,
+  "featured": false,
+  "previewType": "wide"
+}

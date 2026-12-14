@@ -1,0 +1,13 @@
+{
+  "id": "cmp-022",
+  "name": "Skeleton Loader",
+  "description": "A shimmering placeholder card that holds layout while content loads, then swaps in the real content.",
+  "category": "Loaders",
+  "tags": ["loader", "skeleton", "placeholder", "loading"],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-09",
+  "popularity": 580,
+  "featured": false,
+  "previewType": "card"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "cmp-011",
+  "name": "Pulse Indicator",
+  "description": "A live status badge with a soft pulsing ring and an entrance fade.",
+  "category": "Animations",
+  "tags": [
+    "animation",
+    "pulse",
+    "status",
+    "live"
+  ],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-10-14",
+  "popularity": 430,
+  "featured": false,
+  "previewType": "inline"
+}

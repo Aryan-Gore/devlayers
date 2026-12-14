@@ -1,0 +1,18 @@
+{
+  "id": "cmp-010",
+  "name": "Stat Cards",
+  "description": "KPI cards with a value, trend indicator and inline sparkline.",
+  "category": "Dashboards",
+  "tags": [
+    "dashboard",
+    "kpi",
+    "stats",
+    "metrics"
+  ],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-11-29",
+  "popularity": 650,
+  "featured": false,
+  "previewType": "wide"
+}

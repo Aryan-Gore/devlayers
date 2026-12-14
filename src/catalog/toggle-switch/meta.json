@@ -1,0 +1,13 @@
+{
+  "id": "cmp-020",
+  "name": "Toggle Switch",
+  "description": "An accessible on/off switch built on a native checkbox, with a live status label.",
+  "category": "Forms",
+  "tags": ["form", "toggle", "switch", "checkbox"],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-03",
+  "popularity": 640,
+  "featured": false,
+  "previewType": "inline"
+}

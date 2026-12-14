@@ -1,0 +1,18 @@
+{
+  "id": "cmp-003",
+  "name": "Responsive Navbar",
+  "description": "A navigation bar that collapses into an accessible mobile menu.",
+  "category": "Navigation",
+  "tags": [
+    "navbar",
+    "navigation",
+    "menu",
+    "responsive"
+  ],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-04",
+  "popularity": 910,
+  "featured": true,
+  "previewType": "wide"
+}

@@ -1,0 +1,12 @@
+<button class="dl-cmd-open" type="button">
+  Search commands <kbd>Ctrl K</kbd>
+</button>
+<p class="dl-cmd-last" role="status"></p>
+
+<div class="dl-cmd-overlay" hidden>
+  <div class="dl-cmd" role="dialog" aria-modal="true" aria-label="Command palette">
+    <input class="dl-cmd__input" type="text" placeholder="Type a command…" role="combobox" aria-expanded="true" aria-controls="dl-cmd-list" aria-autocomplete="list" autocomplete="off">
+    <ul class="dl-cmd__list" id="dl-cmd-list" role="listbox" aria-label="Commands"></ul>
+    <p class="dl-cmd__empty" hidden>No commands found.</p>
+  </div>
+</div>

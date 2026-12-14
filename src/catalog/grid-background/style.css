@@ -1,0 +1,43 @@
+.dl-grid {
+  --dl-grid-size: 36px;
+  --dl-grid-line: rgba(225, 29, 72, 0.14);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 640px;
+  height: 320px;
+  overflow: hidden;
+  border: 1px solid #E5E7EB;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.dl-grid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--dl-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--dl-grid-line) 1px, transparent 1px);
+  background-size: var(--dl-grid-size) var(--dl-grid-size);
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%);
+}
+
+.dl-grid__content {
+  position: relative;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.dl-grid__content h3 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+.dl-grid__content p {
+  margin: 0;
+  color: #4B5563;
+}

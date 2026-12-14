@@ -1,0 +1,13 @@
+{
+  "id": "cmp-025",
+  "name": "Spotlight Hover Background",
+  "description": "A dark surface where a soft rose spotlight follows the cursor, lighting up tiles as you move across them.",
+  "category": "Background Effects",
+  "tags": ["background", "spotlight", "hover", "pointer"],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-11",
+  "popularity": 750,
+  "featured": true,
+  "previewType": "full"
+}

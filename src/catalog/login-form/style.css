@@ -1,0 +1,75 @@
+.dl-form {
+  width: 340px;
+  display: grid;
+  gap: 10px;
+  padding: 24px;
+  border: 1px solid #E5E7EB;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.06);
+}
+
+.dl-form__title {
+  margin: 0;
+  font-size: 22px;
+}
+
+.dl-form__field {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.dl-form__field input {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #D1D5DB;
+  border-radius: 10px;
+  background: #F9FAFB;
+  font-size: 15px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.dl-form__field input:focus {
+  outline: none;
+  border-color: #E11D48;
+  box-shadow: 0 0 0 4px #FECDD3;
+  background: #fff;
+}
+
+.dl-form__field input[aria-invalid='true'] {
+  border-color: #BE123C;
+}
+
+.dl-form__error {
+  min-height: 14px;
+  font-size: 12px;
+  color: #BE123C;
+  font-weight: 500;
+}
+
+.dl-form__submit {
+  height: 46px;
+  border: 0;
+  border-radius: 10px;
+  background: #E11D48;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 160ms ease;
+}
+
+.dl-form__submit:hover {
+  background: #BE123C;
+}
+
+.dl-form__success {
+  margin: 0;
+  min-height: 20px;
+  color: #15803D;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}

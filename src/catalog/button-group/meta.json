@@ -1,0 +1,13 @@
+{
+  "id": "cmp-017",
+  "name": "Segmented Button Group",
+  "description": "A connected group of toggle buttons for switching between views, with clear pressed states.",
+  "category": "Buttons",
+  "tags": ["button", "group", "segmented", "toggle"],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-05",
+  "popularity": 480,
+  "featured": false,
+  "previewType": "inline"
+}

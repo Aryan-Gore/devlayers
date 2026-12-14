@@ -1,0 +1,95 @@
+.dl-dr-open {
+  padding: 10px 18px;
+  border: 1px solid #D1D5DB;
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dl-dr-open:hover { background: #F3F4F6; }
+
+.dl-dr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(17, 24, 39, 0.5);
+  animation: dl-dr-fade 180ms ease;
+}
+
+.dl-dr-overlay[hidden] { display: none; }
+
+.dl-dr {
+  display: flex;
+  flex-direction: column;
+  width: min(320px, 100%);
+  height: 100%;
+  background: #fff;
+  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.2);
+  animation: dl-dr-slide 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.dl-dr__head,
+.dl-dr__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+}
+
+.dl-dr__head { border-bottom: 1px solid #E5E7EB; }
+.dl-dr__head h3 { margin: 0; font-size: 18px; }
+.dl-dr__foot { border-top: 1px solid #E5E7EB; }
+
+.dl-dr__close {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dl-dr__close:hover { background: #F3F4F6; }
+
+.dl-dr__body {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 14px;
+  padding: 20px;
+  color: #374151;
+  font-size: 15px;
+}
+
+.dl-dr__body label { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.dl-dr__body input { width: 18px; height: 18px; accent-color: #E11D48; }
+
+.dl-dr__apply {
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #E11D48;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dl-dr__apply:hover { background: #BE123C; }
+
+.dl-dr-open:focus-visible,
+.dl-dr__close:focus-visible,
+.dl-dr__apply:focus-visible,
+.dl-dr__body input:focus-visible { outline: 3px solid #FECDD3; outline-offset: 2px; }
+
+@keyframes dl-dr-fade { from { opacity: 0; } }
+@keyframes dl-dr-slide { from { transform: translateX(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-dr-overlay, .dl-dr { animation: none; }
+}

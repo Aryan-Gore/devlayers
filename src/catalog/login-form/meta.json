@@ -1,0 +1,18 @@
+{
+  "id": "cmp-004",
+  "name": "Login Form",
+  "description": "Sign-in form with inline validation, error messages and a success state.",
+  "category": "Forms",
+  "tags": [
+    "form",
+    "login",
+    "validation",
+    "auth"
+  ],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-11-24",
+  "popularity": 960,
+  "featured": true,
+  "previewType": "card"
+}

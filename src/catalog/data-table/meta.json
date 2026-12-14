@@ -1,0 +1,18 @@
+{
+  "id": "cmp-009",
+  "name": "Sortable Data Table",
+  "description": "A compact table with status badges and click-to-sort column headers.",
+  "category": "Advanced Components",
+  "tags": [
+    "table",
+    "data",
+    "sort",
+    "status"
+  ],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-08",
+  "popularity": 830,
+  "featured": true,
+  "previewType": "wide"
+}

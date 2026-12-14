@@ -1,0 +1,96 @@
+.dl-cmd-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 18px;
+  border: 1px solid #D1D5DB;
+  border-radius: 10px;
+  background: #fff;
+  color: #374151;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dl-cmd-open:hover { background: #F3F4F6; }
+
+.dl-cmd-open kbd {
+  padding: 2px 8px;
+  border: 1px solid #D1D5DB;
+  border-radius: 6px;
+  background: #F9FAFB;
+  color: #4B5563;
+  font: 600 11px ui-monospace, Menlo, Consolas, monospace;
+}
+
+.dl-cmd-last {
+  margin: 12px 0 0;
+  min-height: 20px;
+  color: #4B5563;
+  font-size: 13px;
+  text-align: center;
+}
+
+.dl-cmd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 36px 16px;
+  background: rgba(17, 24, 39, 0.5);
+  animation: dl-cmd-fade 140ms ease;
+}
+
+.dl-cmd-overlay[hidden] { display: none; }
+
+.dl-cmd {
+  width: 100%;
+  max-width: 420px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+}
+
+.dl-cmd__input {
+  width: 100%;
+  padding: 16px 18px;
+  border: 0;
+  border-bottom: 1px solid #E5E7EB;
+  color: #111827;
+  font-size: 16px;
+}
+
+.dl-cmd__input:focus { outline: none; box-shadow: inset 0 -2px 0 #E11D48; }
+
+.dl-cmd__list {
+  max-height: 220px;
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.dl-cmd__list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #374151;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.dl-cmd__list li span { color: #6B7280; font-size: 12px; }
+.dl-cmd__list li[aria-selected='true'] { background: #FFF1F2; color: #BE123C; }
+.dl-cmd__list li[aria-selected='true'] span { color: #BE123C; }
+
+.dl-cmd__empty { margin: 0; padding: 22px; color: #4B5563; font-size: 14px; text-align: center; }
+.dl-cmd-open:focus-visible { outline: 3px solid #FECDD3; outline-offset: 2px; }
+
+@keyframes dl-cmd-fade { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-cmd-overlay { animation: none; }
+}

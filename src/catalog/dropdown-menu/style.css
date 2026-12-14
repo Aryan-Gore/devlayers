@@ -1,0 +1,61 @@
+.dl-dd {
+  position: relative;
+  display: inline-block;
+}
+
+.dl-dd__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid #D1D5DB;
+  border-radius: 10px;
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dl-dd__trigger:hover {
+  background: #F3F4F6;
+}
+
+.dl-dd__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 10;
+  min-width: 190px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(17, 24, 39, 0.12);
+}
+
+.dl-dd__menu[hidden] {
+  display: none;
+}
+
+.dl-dd__menu button {
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.dl-dd__menu button:hover,
+.dl-dd__menu button:focus-visible {
+  background: #FFF1F2;
+  color: #BE123C;
+  outline: none;
+}
+
+.dl-dd__menu .is-danger {
+  color: #BE123C;
+}

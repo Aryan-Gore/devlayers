@@ -1,0 +1,13 @@
+{
+  "id": "cmp-030",
+  "name": "Accordion",
+  "description": "Expandable FAQ-style sections with proper aria-expanded state, single-open behavior and smooth height animation.",
+  "category": "Advanced Components",
+  "tags": ["accordion", "faq", "disclosure", "aria"],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-10",
+  "popularity": 800,
+  "featured": true,
+  "previewType": "card"
+}

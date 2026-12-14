@@ -1,0 +1,38 @@
+.dl-type {
+  margin: 0;
+  color: #111827;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.dl-type__text {
+  color: #E11D48;
+}
+
+.dl-type__caret {
+  display: inline-block;
+  width: 3px;
+  height: 1em;
+  margin-left: 3px;
+  vertical-align: -0.12em;
+  background: #E11D48;
+  animation: dl-type-blink 1s steps(1) infinite;
+}
+
+.dl-type__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+@keyframes dl-type-blink {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-type__caret { animation: none; }
+}

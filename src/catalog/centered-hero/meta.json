@@ -1,0 +1,18 @@
+{
+  "id": "cmp-013",
+  "name": "Centered Hero",
+  "description": "A focused landing hero with badge, headline, supporting text and two actions.",
+  "category": "Layouts",
+  "tags": [
+    "hero",
+    "landing",
+    "headline",
+    "cta"
+  ],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-02",
+  "popularity": 780,
+  "featured": false,
+  "previewType": "wide"
+}

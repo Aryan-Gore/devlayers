@@ -1,0 +1,18 @@
+{
+  "id": "cmp-002",
+  "name": "Pricing Card",
+  "description": "A clean plan card with price, feature list and a call to action.",
+  "category": "Cards",
+  "tags": [
+    "card",
+    "pricing",
+    "plan",
+    "saas"
+  ],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-11-18",
+  "popularity": 880,
+  "featured": true,
+  "previewType": "card"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "cmp-029",
+  "name": "Progress Ring",
+  "description": "A circular SVG progress indicator with an animated stroke, driven by a range input.",
+  "category": "Dashboards",
+  "tags": ["dashboard", "progress", "svg", "chart"],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-09",
+  "popularity": 520,
+  "featured": false,
+  "previewType": "inline"
+}

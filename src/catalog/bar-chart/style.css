@@ -1,0 +1,74 @@
+.dl-chart {
+  width: 420px;
+  margin: 0;
+  padding: 24px;
+  border: 1px solid #E5E7EB;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.dl-chart__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  height: 180px;
+}
+
+.dl-bar {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  text-align: center;
+}
+
+.dl-bar__fill {
+  width: 100%;
+  border-radius: 8px 8px 0 0;
+  background: #FECDD3;
+  transform-origin: bottom;
+  animation: dl-grow 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transition: background 160ms ease;
+}
+
+.dl-bar:hover .dl-bar__fill {
+  background: #E11D48;
+}
+
+.dl-bar__value {
+  margin-bottom: 4px;
+  color: #BE123C;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.dl-bar:hover .dl-bar__value {
+  opacity: 1;
+}
+
+.dl-bar__label {
+  margin-top: 8px;
+  color: #6B7280;
+  font-size: 12px;
+}
+
+.dl-chart figcaption {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #F3F4F6;
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@keyframes dl-grow {
+  from { transform: scaleY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-bar__fill { animation: none; }
+}

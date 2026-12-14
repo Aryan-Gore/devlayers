@@ -1,0 +1,13 @@
+{
+  "id": "cmp-016",
+  "name": "Loading Button",
+  "description": "A button that shows a spinner and a busy state while an async action runs, then confirms success.",
+  "category": "Buttons",
+  "tags": ["button", "loading", "async", "feedback"],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-11-30",
+  "popularity": 620,
+  "featured": false,
+  "previewType": "inline"
+}

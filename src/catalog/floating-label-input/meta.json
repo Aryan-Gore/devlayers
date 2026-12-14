@@ -1,0 +1,13 @@
+{
+  "id": "cmp-021",
+  "name": "Floating Label Input",
+  "description": "A text field whose label floats above the value, with validation feedback on blur.",
+  "category": "Forms",
+  "tags": ["form", "input", "label", "validation"],
+  "author": "DevLayers",
+  "license": "MIT",
+  "createdAt": "2026-12-07",
+  "popularity": 600,
+  "featured": false,
+  "previewType": "card"
+}
