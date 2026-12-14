@@ -1,0 +1,48 @@
+.codeblock {
+  margin: 0;
+  padding: var(--space-5);
+  max-height: 520px;
+  overflow: auto;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  tab-size: 2;
+  -webkit-overflow-scrolling: touch;
+}
+.codeblock code { font-family: inherit; white-space: pre; }
+
+.codeblock .token.comment,
+.codeblock .token.prolog,
+.codeblock .token.doctype,
+.codeblock .token.cdata { color: var(--code-comment); font-style: italic; }
+
+.codeblock .token.punctuation,
+.codeblock .token.operator { color: var(--code-punct); }
+
+.codeblock .token.keyword,
+.codeblock .token.tag,
+.codeblock .token.selector,
+.codeblock .token.atrule,
+.codeblock .token.boolean,
+.codeblock .token.important { color: var(--code-keyword); }
+
+.codeblock .token.string,
+.codeblock .token.attr-value,
+.codeblock .token.char,
+.codeblock .token.url { color: var(--code-string); }
+
+.codeblock .token.number,
+.codeblock .token.attr-name,
+.codeblock .token.property,
+.codeblock .token.constant,
+.codeblock .token.symbol { color: var(--code-number); }
+
+.codeblock .token.function,
+.codeblock .token.class-name,
+.codeblock .token.builtin { color: var(--code-function); }
+
+.codeblock .token.tag .token.punctuation,
+.codeblock .token.attr-value .token.punctuation { color: inherit; }
+.codeblock .token.bold { font-weight: 700; }

@@ -1,0 +1,14 @@
+.codeviewer { overflow: hidden; border: 1px solid var(--code-border); border-radius: var(--radius-lg); background: var(--code-bg); }
+
+.codeviewer__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--code-border);
+  background: var(--surface);
+}
+.codeviewer__file { color: var(--text-label); font-family: var(--font-mono); font-size: var(--text-sm); }
+
+.codeviewer__empty { padding: var(--space-10) var(--space-6); color: var(--text); text-align: center; }
