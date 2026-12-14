@@ -1,0 +1,24 @@
+.state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-width: 520px;
+  margin-inline: auto;
+  padding: var(--space-16) var(--space-6);
+  text-align: center;
+}
+
+.state__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.state--error .state__icon { background: var(--accent-soft-strong); }
+
+.state__title { font-size: var(--text-2xl); }
+.state__desc { color: var(--text); }
+.state__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-3); }

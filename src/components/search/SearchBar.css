@@ -52,7 +52,7 @@
   box-shadow: none;
 }
 .searchbar--dark .searchbar__input { color: #fff; }
-.searchbar--dark .searchbar__input::placeholder { color: var(--gray-500); }
+.searchbar--dark .searchbar__input::placeholder { color: var(--gray-400); }
 .searchbar--dark .searchbar__icon { color: var(--gray-400); }
 .searchbar--dark .searchbar__kbd { border-color: #374151; background: #111827; color: var(--gray-400); }
 .searchbar--dark:focus-within { border-color: var(--rose-500); box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.28); }
@@ -61,3 +61,17 @@
   .searchbar__kbd { display: none; }
   .searchbar__submit { padding-inline: var(--space-4); }
 }
+
+.searchbar__clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--bg-muted);
+  color: var(--text-label);
+}
+.searchbar__clear:hover { background: var(--accent-soft-strong); color: var(--accent-text); }
+.searchbar--dark .searchbar__clear { background: #1f2937; color: var(--gray-300); }

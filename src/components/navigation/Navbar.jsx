@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import Logo from '../common/Logo';
 import ThemeToggle from '../common/ThemeToggle';
 import Icon from '../common/Icon';
-import { NAV_LINKS } from '../../data/site';
+import { useFavoriteIds } from '../../hooks/useFavorites';
 import './Navbar.css';
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const savedCount = useFavoriteIds().length;
+  const onSaved = pathname === '/explore' && new URLSearchParams(search).get('saved') === '1';
 
-  // Close the mobile menu whenever the route changes.
+  // Close the mobile menu on navigation.
   useEffect(() => {
     setOpen(false);
-  }, [pathname]);
+  }, [pathname, search]);
 
   // Escape closes the menu.
   useEffect(() => {
@@ -23,6 +25,8 @@ export default function Navbar() {
     return () => document.removeEventListener('keydown', onKey);
   }, [open]);
 
+  const linkClass = (active) => 'navbar__link' + (active ? ' is-active' : '');
+
   return (
     <header className="navbar">
       <div className="container navbar__inner">
@@ -30,18 +34,22 @@ export default function Navbar() {
 
         <nav id="primary-nav" className={'navbar__nav' + (open ? ' is-open' : '')} aria-label="Primary">
           <ul className="navbar__links">
-            {NAV_LINKS.map((link) => (
-              <li key={link.to}>
-                <NavLink to={link.to} className={({ isActive }) => 'navbar__link' + (isActive ? ' is-active' : '')}>
-                  {link.label}
-                </NavLink>
-              </li>
-            ))}
+            <li>
+              <NavLink to="/explore" end className={() => linkClass(pathname === '/explore' && !onSaved)}>
+                Explore
+              </NavLink>
+            </li>
+            <li>
+              <NavLink to="/#categories" className={() => linkClass(false)}>Categories</NavLink>
+            </li>
+            <li>
+              <NavLink to="/explore?saved=1" className={() => linkClass(onSaved)}>
+                <Icon name="heart" size={15} />
+                Saved
+                {savedCount > 0 && <span className="navbar__count" aria-label={`${savedCount} saved`}>{savedCount}</span>}
+              </NavLink>
+            </li>
           </ul>
-          <Link to="/submit" className="btn btn--primary btn--sm navbar__cta">
-            <Icon name="upload" size={16} />
-            Submit component
-          </Link>
         </nav>
 
         <div className="navbar__actions">
