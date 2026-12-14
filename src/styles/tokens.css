@@ -32,7 +32,7 @@
   --amber-500: #f59e0b; /* testimonial stars */
 
   /* --- 2. Scale tokens --------------------------------------------------- */
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 
   --text-xs: 0.75rem;
@@ -93,12 +93,13 @@
   --text-label: var(--gray-700);
   --text: var(--gray-600);
   --text-muted: var(--gray-500);
-  --text-faint: var(--gray-400);
+  --text-faint: var(--gray-500);
 
   --accent: var(--rose-600);
   --accent-hover: var(--rose-700);
   --accent-secondary: var(--rose-500);
-  --accent-text: var(--rose-600);
+  /* Rose Red on white is 4.6:1; Dark Rose keeps small accent text above AA on tinted backgrounds too. */
+  --accent-text: var(--rose-700);
   --accent-soft: var(--rose-50);
   --accent-soft-strong: var(--rose-100);
   --accent-ring: var(--rose-200);
@@ -115,6 +116,18 @@
   --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
   --shadow-md: 0 4px 12px rgba(17, 24, 39, 0.07), 0 1px 3px rgba(17, 24, 39, 0.05);
   --shadow-lg: 0 16px 40px rgba(17, 24, 39, 0.1), 0 2px 6px rgba(17, 24, 39, 0.05);
+
+  /* Code viewer (all pairs are >= 4.5:1 on --code-bg) */
+  --code-bg: var(--gray-50);
+  --code-border: var(--gray-200);
+  --code-text: #111827;
+  --code-comment: #6b7280;
+  --code-punct: #4b5563;
+  --code-keyword: #be123c;
+  --code-string: #047857;
+  --code-number: #b45309;
+  --code-function: #1d4ed8;
+  --code-attr: #b45309;
 }
 
 /* --- 3. Semantic tokens: dark ------------------------------------------- */
@@ -134,7 +147,7 @@
   --text-label: var(--gray-300);
   --text: var(--gray-300);
   --text-muted: var(--gray-400);
-  --text-faint: var(--gray-500);
+  --text-faint: var(--gray-400);
 
   --accent: var(--rose-500);
   --accent-hover: var(--rose-600);
@@ -156,4 +169,15 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+
+  --code-bg: #0b0f19;
+  --code-border: #1f2937;
+  --code-text: #e5e7eb;
+  --code-comment: #9ca3af;
+  --code-punct: #9ca3af;
+  --code-keyword: #fb7185;
+  --code-string: #6ee7b7;
+  --code-number: #fcd34d;
+  --code-function: #93c5fd;
+  --code-attr: #fcd34d;
 }
