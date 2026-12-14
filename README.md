@@ -1,101 +1,71 @@
 # DevLayers
 
-**Build faster. Code smarter.**
-A community-driven library of reusable UI components: discover, preview, customize, copy and share.
+A browsable library of reusable UI components. Search and filter the catalog, preview every component live, switch between HTML, CSS, JavaScript and React, and copy exactly the code you need. No account is required.
 
-Frontend-only MVP: React + Vite, plain JavaScript, a custom CSS design system (no Tailwind) and JSON-style component data. The Spring Boot + MySQL backend arrives in Phase 7.
+> **Status:** Phase 2 (frontend only). It has **not** been deployed by the author; deployment steps are below.
 
-## Run it
+## Features
 
-```bash
+- 31 components across 12 categories, each with real HTML/CSS/JS/React code (frameworks are derived from the files that exist, so none is advertised without code).
+- Explore: debounced search, category / framework / tag filters, 5 sort orders, pagination (12/24/48 per page), saved-only filter.
+- Full URL state: `search`, `category`, `framework`, `tags`, `sort`, `page`, `pageSize`, `saved`. Refresh, Back/Forward and direct links work; invalid values are normalized.
+- Detail pages: breadcrumbs, sandboxed live preview, framework tabs (`?framework=`), highlighted code, copy button, related components.
+- Local favorites (browser `localStorage`), light/dark/system theme with no flash, skeletons, empty and error states, error boundaries.
+
+## Stack
+
+React 19, Vite, React Router, vanilla CSS with CSS variables, Lucide React, Prism.js (lazy-loaded), Vitest + React Testing Library.
+
+## Architecture
+
+```
+src/
+  app/            App, routes (lazy), providers
+  catalog/<slug>/ meta.json, index.html, style.css, script.js, Component.jsx (+ Demo.jsx)
+  components/     common, layout, navigation, cards, filters, pagination, preview, code, search, home
+  data/           catalog assembler + validation, categories, frameworks, preview profiles
+  services/       componentService (the only data boundary), catalogSource, favoritesStore
+  hooks/          useExploreParams, useComponents, useAsync, useDebounce, useFavorites, useTheme
+  utils/          componentFilters, pagination, queryParams, validation, clipboard, highlight
+  pages/          Home, Explore, ComponentDetails, NotFound
+  tests/          Vitest suites
+```
+
+- **Service layer.** Pages call `componentService.getComponents({page, limit, search, category, framework, tags, sort})` and receive `{ data, pagination: { currentPage, pageSize, totalItems, totalPages, hasNextPage, hasPreviousPage } }`, the shape of a future `GET /api/components`. Only `services/catalogSource.js` knows the data is local; swap it for `fetch` to move to Spring Boot. List items omit React source; details load the full entry.
+- **Filter rules.** AND between groups (search, category, framework, tags). Category is single-select. Multiple frameworks or tags are **match-all** (more selections narrow results). Search terms are AND-ed over name, description, category, tags and framework names (`js`, `jsx` aliases). Ties sort by name then slug, so order is deterministic.
+- **Previews.** HTML/CSS/JS runs in `<iframe sandbox="allow-scripts">` (no same-origin) with a CSP inside the document. React previews render the real first-party `Component.jsx`/`Demo.jsx` inside an open shadow root. Nothing is `eval`ed, and highlighted code is rendered as React elements, never `innerHTML`.
+- **SEO.** `Seo` component sets title, description, canonical and Open Graph per route; Explore canonicalizes to `/explore`; unknown pages are `noindex`.
+
+## Install and run
+
+```powershell
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # production build into dist/
-npm run preview    # serve the production build locally
+npm test           # Vitest, single run
+npm run build      # production build to dist/
+npm run preview    # serve dist/ at http://localhost:4173
 ```
 
-Requires Node 18+.
+## Environment
 
-## Project status
+Copy `.env.example` to `.env`. `VITE_SITE_URL` (e.g. `https://your-app.vercel.app`, no trailing slash) enables canonical/og tags in `index.html` and generates `sitemap.xml`. `VITE_` variables are public. There are no secrets.
 
-| Phase | Scope | Status |
-| --- | --- | --- |
-| 1 | Foundation, design system, navigation, homepage | Done |
-| 2 | Catalog, categories, search and filtering (Explore page) | Next |
-| 3 | Component details + isolated live preview engine | Preview engine done, page pending |
-| 4 | Code viewer, syntax highlighting, copy, download | Pending |
-| 5 | Customization panel and playground | Pending |
-| 6 | Submission form (pending-review workflow) | Pending |
-| 7 | Spring Boot + MySQL backend | Pending |
-| 8 | Auth, favorites, profiles, moderation | Pending |
-| 9 | Testing, optimization, deployment | Pending |
+## Deploy (Vercel)
 
-## Structure and purpose of the major files
+1. Push the project to GitHub.
+2. Vercel → Add New → Project → import the repository. Framework preset: Vite (build `npm run build`, output `dist`; `vercel.json` already sets these and the SPA rewrite).
+3. Add environment variable `VITE_SITE_URL` with the production URL, then Deploy. If you only know the URL after the first deploy, set it and redeploy.
 
-```
-index.html                      Applies the saved theme before first paint (no flash), mounts #root
-public/favicon.svg              Stacked-layers mark
+Netlify works too: `netlify.toml` and `public/_redirects` provide the SPA fallback.
 
-src/
-  main.jsx                      Entry: router + theme + toast providers, global CSS
-  App.jsx                       Route table; every page is lazy-loaded (code-split)
+## Known limitations
 
-  styles/
-    tokens.css                  Design tokens: raw palette, type/space/radius scales, light + dark semantic tokens
-    base.css                    Reset, typography, focus ring, .container, .sr-only, skip link
-    ui.css                      Shared primitives: .btn, .badge, .input, .section, .link-arrow
+- SEO metadata is set client-side; there is no prerendering, so crawlers that don't run JavaScript see only the default tags. The sitemap lists routes only.
+- `popularity` is an editorial ranking value, not a usage count, and is never shown as a statistic.
+- Previews are first-party code. This app does not run user-submitted code and has no server-side protections of any kind. Headers in `vercel.json` are basic hardening only.
+- The "customize" panel and a playground are not built; code is view/copy only.
+- Favorites live in one browser and are not synced.
 
-  context/
-    ThemeContext.jsx            Light/dark state, persisted to localStorage ("devlayers-theme")
-    ToastContext.jsx            useToast().show(message, { type })
+## Roadmap (not started)
 
-  data/
-    site.js                     Nav, footer links, social links (edit here, not in components)
-    categories.js               The 15 categories + icon keys
-    components/*.js             ONE FILE PER COMPONENT: the catalog. Auto-discovered.
-    components/_template.md     The metadata shape and rules for adding a component
-
-  services/
-    catalogService.js           The only module that knows where components come from
-                                (Phase 7 swaps local files for the REST API here)
-    newsletterService.js        Newsletter signup (localStorage for now)
-
-  utils/
-    previewDocument.js          Builds the sandboxed iframe document (CSP + escaping)
-    validators.js, format.js, cx.js
-
-  hooks/
-    useInView.js                Lazy-mounts preview iframes when scrolled near
-    useDocumentTitle.js
-
-  components/
-    common/                     Layout, Logo, Icon (inline SVG set), ThemeToggle,
-                                SearchBar, ToastNotification, PhasePlaceholder
-    navigation/                 Navbar (responsive, accessible menu), Footer
-    cards/                      ComponentCard, ComponentGrid, CategoryCard
-    preview/                    PreviewFrame (sandboxed iframe)
-    forms/                      NewsletterForm
-    home/                       Hero and each homepage section
-    editor/, filters/           Reserved for Phases 2 and 4
-
-  pages/                        Home, Explore, ComponentDetails, Playground, Submit, NotFound
-```
-
-## Adding a component
-
-Create `src/data/components/<id>.js` following `_template.md`. Nothing else changes: it appears on the homepage, in its category count and on its details route automatically. Only list a framework in `frameworks` if you provide real source for it in `code`.
-
-## Security model for previews
-
-Community code is never executed in the app context. `PreviewFrame` renders it in an iframe with `sandbox="allow-scripts"` and no `allow-same-origin`, so the preview gets an opaque origin and cannot read the app's DOM, cookies or storage. A strict Content-Security-Policy inside each preview blocks network requests, external resources, nested frames and form posts.
-
-## Design tokens
-
-Palette (from the brief): Rose Red `#E11D48` (primary), Dark Rose `#BE123C` (hover), Rose Pink `#F43F5E` (secondary), Rose 50/100/200 for soft backgrounds and focus, Black hero, Dark Navy `#111827` for headings and footer, Gray 50–700 for surfaces, borders and text, Green `#15803D` for success, Amber `#F59E0B` for testimonial stars.
-
-Dark theme additions needed for contrast and not in the brief: `#1F2937` (surface step), `#4ADE80` (success on dark), `#FB7185` (error text on dark), and near-black page backgrounds `#0A0C10` / `#0F131A`.
-
-## Before launch
-
-- Replace `SOCIAL_LINKS` in `src/data/site.js` with your real profiles (currently site roots).
-- Replace the sample testimonials in `components/home/TestimonialsSection.jsx` with real feedback.
+Spring Boot + MySQL catalog API, accounts and synced favorites, community submissions, reviews, admin moderation.
