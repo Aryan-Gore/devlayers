@@ -7,6 +7,7 @@ import PageFallback from '../components/common/PageFallback';
 const Home = lazy(() => import('../pages/Home'));
 const Explore = lazy(() => import('../pages/Explore'));
 const ComponentDetails = lazy(() => import('../pages/ComponentDetails'));
+const Studio = lazy(() => import('../pages/Studio'));
 const NotFound = lazy(() => import('../pages/NotFound'));
 
 /** Route table. Rendered inside a router (BrowserRouter in main.jsx, MemoryRouter in tests). */
@@ -17,6 +18,7 @@ export default function AppRoutes() {
         <Route index element={<Suspense fallback={<PageFallback />}><Home /></Suspense>} />
         <Route path="explore" element={<Suspense fallback={<PageFallback />}><Explore /></Suspense>} />
         <Route path="components/:slug" element={<Suspense fallback={<PageFallback />}><ComponentDetails /></Suspense>} />
+        <Route path="studio/*" element={<Suspense fallback={<PageFallback />}><Studio /></Suspense>} />
         <Route path="404" element={<Suspense fallback={<PageFallback />}><NotFound /></Suspense>} />
         <Route path="*" element={<Suspense fallback={<PageFallback />}><NotFound /></Suspense>} />
       </Route>

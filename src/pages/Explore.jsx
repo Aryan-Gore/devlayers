@@ -14,6 +14,7 @@ import useComponents from '../hooks/useComponents';
 import useAsync from '../hooks/useAsync';
 import useDebounce from '../hooks/useDebounce';
 import { useFavoriteIds } from '../hooks/useFavorites';
+import { useLocalVersion } from '../hooks/useLocalComponents';
 import { getFacets } from '../services/componentService';
 import { cleanSearchInput } from '../utils/componentFilters';
 import { countActiveFilters } from '../utils/queryParams';
@@ -26,7 +27,8 @@ export default function Explore() {
   const { state, update, reset } = useExploreParams();
   const location = useLocation();
   const favoriteIds = useFavoriteIds();
-  const facets = useAsync(getFacets, []);
+  const localVersion = useLocalVersion();
+  const facets = useAsync(getFacets, [localVersion]);
 
   // ---- Search box: local text, debounced into the URL -----------------------
   // `lastPushed` is the last search value this page wrote to (or read from) the

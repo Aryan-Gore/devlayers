@@ -145,3 +145,7 @@
   animation: skeleton-shimmer 1.4s linear infinite;
 }
 @keyframes skeleton-shimmer { to { background-position: -200% 0; } }
+
+/* Marks components created in Studio (stored in this browser), as opposed to the built-in catalog. */
+.badge--local { background: var(--warn-bg, #fef3c7); color: var(--warn-text, #92400e); border-color: transparent; font-weight: 700; }
+:root[data-theme='dark'] .badge--local { --warn-bg: #451a03; --warn-text: #fcd34d; }
