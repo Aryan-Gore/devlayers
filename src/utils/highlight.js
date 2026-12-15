@@ -9,6 +9,7 @@
  *
  * prismjs bundles markup, css, clike and javascript; jsx is added here.
  */
+import './prismConfig'; // must come first: disables Prism's DOM auto-highlighting
 import Prism from 'prismjs';
 import 'prismjs/components/prism-jsx';
 

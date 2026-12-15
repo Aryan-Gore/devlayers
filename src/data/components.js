@@ -40,6 +40,7 @@ function build([path, meta]) {
   return {
     ...meta,
     slug,
+    source: 'builtin',
     frameworks: FRAMEWORKS.filter((framework) => code[framework.codeKey] !== '').map((framework) => framework.name),
     code,
   };

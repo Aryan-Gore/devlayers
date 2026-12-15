@@ -1,5 +1,6 @@
 import { getComponents } from '../services/componentService';
 import useAsync from './useAsync';
+import { useLocalVersion } from './useLocalComponents';
 
 /**
  * Loads one page of components for the given query. The hook does not care
@@ -13,7 +14,8 @@ import useAsync from './useAsync';
  * @param {object} query same shape as componentService.getComponents params
  */
 export default function useComponents(query) {
-  const key = JSON.stringify(query);
+  const localVersion = useLocalVersion(); // refetch when Studio components change
+  const key = JSON.stringify([query, localVersion]);
   const { data, ...rest } = useAsync(async () => ({ key, result: await getComponents(query) }), [key]);
 
   return {
