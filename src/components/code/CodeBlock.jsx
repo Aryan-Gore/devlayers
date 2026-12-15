@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useState } from 'react';
 import './CodeBlock.css';
 
-function Tokens({ tokens }) {
+export function Tokens({ tokens }) {
   return tokens.map((token, index) => {
     if (typeof token === 'string') return token;
     const content = Array.isArray(token.content) ? token.content : [token.content];

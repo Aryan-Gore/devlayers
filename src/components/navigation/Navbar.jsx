@@ -43,6 +43,12 @@ export default function Navbar() {
               <NavLink to="/#categories" className={() => linkClass(false)}>Categories</NavLink>
             </li>
             <li>
+              <NavLink to="/studio" className={() => linkClass(pathname.startsWith('/studio'))}>
+                <Icon name="studio" size={15} />
+                Studio
+              </NavLink>
+            </li>
+            <li>
               <NavLink to="/explore?saved=1" className={() => linkClass(onSaved)}>
                 <Icon name="heart" size={15} />
                 Saved

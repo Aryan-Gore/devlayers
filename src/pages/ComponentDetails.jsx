@@ -11,6 +11,7 @@ import FrameworkTabs from '../components/code/FrameworkTabs';
 import CodeViewer from '../components/code/CodeViewer';
 import NotFound from './NotFound';
 import useAsync from '../hooks/useAsync';
+import { useLocalVersion } from '../hooks/useLocalComponents';
 import { getComponentBySlug, getRelatedComponents } from '../services/componentService';
 import { canonicalFramework } from '../data/frameworks';
 import { exploreHref } from '../utils/queryParams';
@@ -42,8 +43,9 @@ export default function ComponentDetails() {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const entry = useAsync(async () => ({ slug, component: await getComponentBySlug(slug) }), [slug]);
-  const related = useAsync(() => getRelatedComponents(slug, 3), [slug]);
+  const localVersion = useLocalVersion();
+  const entry = useAsync(async () => ({ slug, component: await getComponentBySlug(slug) }), [slug, localVersion]);
+  const related = useAsync(() => getRelatedComponents(slug, 3), [slug, localVersion]);
 
   const settled = entry.data?.slug === slug; // ignore the previous component while a new slug loads
   const component = settled ? entry.data.component : null;
@@ -108,7 +110,7 @@ export default function ComponentDetails() {
 
   return (
     <article className="container details">
-      <Seo title={component.name} description={component.description} path={`/components/${component.slug}`} type="article" />
+      <Seo title={component.name} description={component.description} path={`/components/${component.slug}`} type="article" noindex={component.source === 'local'} />
 
       <div className="details__top">
         <Breadcrumbs
@@ -127,7 +129,10 @@ export default function ComponentDetails() {
 
       <header className="details__header">
         <div>
-          <p className="details__category">{component.category}</p>
+          <p className="details__category">
+            {component.category}
+            {component.source === 'local' && <span className="badge badge--local">Local · stored in this browser</span>}
+          </p>
           <h1 className="details__title">{component.name}</h1>
           <p className="details__desc">{component.description}</p>
         </div>

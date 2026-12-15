@@ -20,6 +20,22 @@ import { FRAMEWORKS } from '../data/frameworks';
 import { DEFAULT_SORT, filterComponents, sortComponents } from '../utils/componentFilters';
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, paginate, toPositiveInt } from '../utils/pagination';
 import { loadCatalog } from './catalogSource';
+import { localStore } from './localComponentService';
+
+// Built-in catalog + locally created (Studio) components behind ONE interface.
+// The merged list is cached until the local components change, so filtering a
+// big catalog never re-merges on every call. With a real API this function
+// disappears: the server returns the combined set.
+let merged = { local: null, builtin: null, all: null };
+
+async function loadAll() {
+  const builtin = await loadCatalog();
+  const local = localStore.getSnapshot();
+  if (merged.builtin !== builtin || merged.local !== local) {
+    merged = { builtin, local, all: local.length ? [...builtin, ...local] : builtin };
+  }
+  return merged.all;
+}
 
 function toSummary(component) {
   const { react: _react, ...previewCode } = component.code;
@@ -42,7 +58,7 @@ const asArray = (value) => (Array.isArray(value) ? value : value ? [value] : [])
  * @returns {Promise<{data: object[], pagination: object}>}
  */
 export async function getComponents(params = {}) {
-  const catalog = await loadCatalog();
+  const catalog = await loadAll();
   const { page = 1, limit = DEFAULT_PAGE_SIZE, sort = DEFAULT_SORT, search, category, ids, featured } = params;
 
   const filtered = filterComponents(catalog, {
@@ -64,7 +80,7 @@ export async function getComponents(params = {}) {
 
 /** Full entry (including the React source) or null when the slug does not exist. */
 export async function getComponentBySlug(slug) {
-  const catalog = await loadCatalog();
+  const catalog = await loadAll();
   return catalog.find((component) => component.slug === slug) ?? null;
 }
 
@@ -73,7 +89,7 @@ export async function getComponentBySlug(slug) {
  * Ties fall back to popularity, then name, so the result is deterministic.
  */
 export async function getRelatedComponents(slug, limit = 4) {
-  const catalog = await loadCatalog();
+  const catalog = await loadAll();
   const current = catalog.find((component) => component.slug === slug);
   if (!current) return [];
 
@@ -97,7 +113,7 @@ export async function getRelatedComponents(slug, limit = 4) {
 
 /** Filter options with counts, for the Explore filter panel. */
 export async function getFacets({ maxTags = 16 } = {}) {
-  const catalog = await loadCatalog();
+  const catalog = await loadAll();
 
   const categories = CATEGORIES.map((category) => ({
     name: category.name,
@@ -123,7 +139,7 @@ export async function getFacets({ maxTags = 16 } = {}) {
 
 /** Categories with real counts, ordered by combined popularity (most popular first). */
 export async function getCategorySummaries() {
-  const catalog = await loadCatalog();
+  const catalog = await loadAll();
 
   return CATEGORIES.map((category) => {
     const members = catalog.filter((component) => component.category === category.name);
@@ -137,9 +153,9 @@ export async function getCategorySummaries() {
     .sort((a, b) => b.popularity - a.popularity || a.name.localeCompare(b.name));
 }
 
-/** Platform statistics computed from the actual catalog. */
+/** Platform statistics computed from the actual catalog (built-in plus any local components). */
 export async function getCatalogStats() {
-  const catalog = await loadCatalog();
+  const catalog = await loadAll();
   return {
     components: catalog.length,
     categories: new Set(catalog.map((component) => component.category)).size,

@@ -151,7 +151,7 @@ describe('full user journey', () => {
     expect(screen.getByRole('link', { name: /back to explore/i })).toHaveAttribute('href', expect.stringContaining('page=2'));
 
     // 10. Change framework (tab), URL reflects it, code shown changes
-    await user.click(screen.getByRole('tab', { name: /^CSS/ }));
+    await user.click(await screen.findByRole('tab', { name: /^CSS/ }));
     await waitFor(() => expect(search().get('framework')).toBe('CSS'));
     expect(screen.getByRole('tab', { name: /^CSS/ })).toHaveAttribute('aria-selected', 'true');
 

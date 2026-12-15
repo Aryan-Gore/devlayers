@@ -9,7 +9,10 @@ import './ComponentPreview.css';
  * HTML/CSS/JS version in the sandboxed iframe.
  */
 export default function ComponentPreview({ component, framework }) {
-  const isReact = framework === 'React';
+  const isLocal = component.source === 'local';
+  // Built-in React previews render the real first-party component. Locally created React code is
+  // user-written text and is NEVER executed, so the HTML/CSS/JS preview stands in for it.
+  const isReact = framework === 'React' && !isLocal;
 
   return (
     <section className="cpreview" aria-label="Live preview">
@@ -18,6 +21,7 @@ export default function ComponentPreview({ component, framework }) {
         <p className="cpreview__label">
           Live preview
           <span>{isReact ? 'React · isolated shadow root' : 'HTML + CSS + JavaScript · sandboxed iframe'}</span>
+          {isLocal && framework === 'React' && <span> · React source is shown as text, not executed</span>}
         </p>
       </div>
 

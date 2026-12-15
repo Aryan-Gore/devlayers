@@ -9,6 +9,7 @@ const PRODUCT_LINKS = [
   { label: 'Newest components', to: exploreHref({ sort: 'newest' }) },
   { label: 'Saved components', to: exploreHref({ saved: true }) },
   { label: 'Browse categories', to: '/#categories' },
+  { label: 'Component Studio', to: '/studio' },
 ];
 
 const FOOTER_CATEGORIES = CATEGORIES.slice(0, 6);
