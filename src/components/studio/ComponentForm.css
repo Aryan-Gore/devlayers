@@ -1,0 +1,43 @@
+.studioform { display: grid; gap: var(--space-6); }
+.studioform__card { display: grid; gap: var(--space-5); padding: var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); min-width: 0; }
+.studioform__heading { font-size: var(--text-lg); }
+.studioform__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+.studioform__grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.studioform__label-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+.studioform__counter { color: var(--text-muted); font-size: var(--text-xs); }
+.studioform__counter.is-error { color: var(--danger); }
+.studioform__hint { color: var(--text-muted); font-size: var(--text-sm); overflow-wrap: anywhere; }
+textarea.input { height: auto; padding-block: var(--space-3); resize: vertical; line-height: 1.5; }
+
+.studioform__frameworks { margin: 0; padding: 0; border: 0; min-width: 0; }
+.studioform__checks { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
+.studioform__check { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface); color: var(--text-strong); font-weight: 600; cursor: pointer; }
+.studioform__check:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+.studioform__check input { width: 16px; height: 16px; accent-color: var(--accent); }
+.studioform__check:has(input:focus-visible) { box-shadow: 0 0 0 4px var(--accent-ring); }
+.studioform__tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+
+.studioform__work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.studioform__side { position: sticky; top: calc(var(--header-h) + var(--space-4)); min-width: 0; }
+
+.studioform__summary { padding: var(--space-5); border: 1px solid var(--danger); border-radius: var(--radius-lg); background: var(--surface); }
+.studioform__summary:focus { outline: 2px solid var(--danger); outline-offset: 2px; }
+.studioform__summary-title { color: var(--danger); font-size: var(--text-base); }
+.studioform__summary ul { margin-top: var(--space-2); padding-left: var(--space-5); list-style: disc; }
+.studioform__summary a { color: var(--danger); text-decoration: underline; }
+
+.studioform__footer { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); padding: var(--space-4) 0; border-top: 1px solid var(--border); background: var(--bg); z-index: 2; }
+.studioform__status { margin-right: auto; color: var(--text-muted); font-size: var(--text-sm); font-weight: 600; }
+
+@media (max-width: 1100px) {
+  .studioform__work { grid-template-columns: minmax(0, 1fr); }
+  .studioform__side { position: static; }
+}
+@media (max-width: 720px) {
+  .studioform__grid, .studioform__grid--3 { grid-template-columns: minmax(0, 1fr); }
+  .studioform__card { padding: var(--space-4); }
+}
+
+/* Keep sibling fields top-aligned even when one has a taller hint/error below it. */
+.studioform__grid > .field { align-content: start; }
+.studioform__label-row { min-height: 1.5rem; }
