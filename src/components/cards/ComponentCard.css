@@ -17,7 +17,8 @@
   box-shadow: var(--shadow-md);
 }
 
-.ccard__preview { border-bottom: 1px solid var(--border); }
+.ccard__preview { position: relative; border-bottom: 1px solid var(--border); }
+.ccard__source { position: absolute; top: var(--space-3); left: var(--space-3); z-index: 1; }
 
 .ccard__body { display: flex; flex-direction: column; flex: 1; gap: var(--space-2); padding: var(--space-5); }
 

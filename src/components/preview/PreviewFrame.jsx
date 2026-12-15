@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { buildPreviewDocument } from '../../utils/previewDocument';
 import { getPreviewProfile } from '../../data/previewProfiles';
 import useInView from '../../hooks/useInView';
@@ -17,17 +17,32 @@ import './PreviewFrame.css';
  *                       (cards): non-interactive, lazy-mounted when scrolled near.
  * variant="interactive" fills its container at the profile's detail height.
  */
-function PreviewFrame({ code, title, previewType, variant = 'thumbnail' }) {
+function PreviewFrame({ code, title, previewType, variant = 'thumbnail', onError }) {
   const wrapRef = useRef(null);
+  const frameRef = useRef(null);
   const profile = getPreviewProfile(previewType);
   const isThumb = variant === 'thumbnail';
   const [scale, setScale] = useState(1);
   const visible = useInView(wrapRef);
 
   const srcDoc = useMemo(
-    () => buildPreviewDocument(code, { flush: profile.flush }),
-    [code, profile.flush],
+    () => buildPreviewDocument(code, { flush: profile.flush, reportErrors: Boolean(onError) }),
+    [code, profile.flush, onError],
   );
+
+  // Runtime errors from the sandboxed document (Studio only). Only messages that come from
+  // THIS iframe and have the expected shape are accepted; the text is never rendered as HTML.
+  useEffect(() => {
+    if (!onError) return undefined;
+    const listener = (event) => {
+      const data = event.data;
+      if (event.source !== frameRef.current?.contentWindow || !data || data.type !== 'devlayers-preview-error') return;
+      if (typeof data.message !== 'string') return;
+      onError({ message: data.message.slice(0, 300), line: Number.isInteger(data.line) ? data.line : null });
+    };
+    window.addEventListener('message', listener);
+    return () => window.removeEventListener('message', listener);
+  }, [onError]);
 
   // Measure before paint so the first frame is already scaled correctly.
   useLayoutEffect(() => {
@@ -48,6 +63,7 @@ function PreviewFrame({ code, title, previewType, variant = 'thumbnail' }) {
     >
       {visible ? (
         <iframe
+          ref={frameRef}
           className="preview__frame"
           title={`${title} preview`}
           srcDoc={srcDoc}
