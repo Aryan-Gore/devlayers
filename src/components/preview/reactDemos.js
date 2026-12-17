@@ -14,3 +14,8 @@ export function loadReactPreview(slug) {
   if (!loader) return Promise.reject(new Error(`No React preview for "${slug}"`));
   return loader().then((module) => module.default);
 }
+
+/** True when a first-party React implementation for `slug` is bundled with the app. */
+export function hasReactPreview(slug) {
+  return `../../catalog/${slug}/Demo.jsx` in demos || `../../catalog/${slug}/Component.jsx` in components;
+}

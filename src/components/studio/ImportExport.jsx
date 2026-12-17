@@ -5,6 +5,8 @@ import StateMessage from '../common/StateMessage';
 import { useToast } from '../../context/ToastContext';
 import { useLocalComponents } from '../../hooks/useLocalComponents';
 import { createId, getTakenIdentities, importLocalComponents } from '../../services/localComponentService';
+import { isApiEnabled } from '../../services/apiClient';
+import { IMPORT_MODES, describeSubmitError, submitComponents } from '../../services/adminImportService';
 import { MAX_IMPORT_BYTES, makeUniqueSlug, parseImportText, reviewImport } from '../../utils/componentImporter';
 import { downloadJson, serializeExport } from '../../utils/componentExporter';
 import { pluralize } from '../../utils/formatters';
@@ -180,6 +182,91 @@ export function ImportComponents() {
 }
 
 /** Export one, several or all local components as a JSON file. */
+const STATUS_LABELS = {
+  IMPORTED: 'Imported',
+  WOULD_IMPORT: 'Would import',
+  SKIPPED_DUPLICATE: 'Skipped (already exists)',
+  INVALID: 'Invalid',
+  NOT_IMPORTED: 'Not imported',
+};
+
+/** Owner-only: sends the selected local components to the backend's controlled import. */
+function SubmitToBackend({ components }) {
+  const toast = useToast();
+  const tokenId = useId();
+  const modeId = useId();
+  const [token, setToken] = useState('');
+  const [mode, setMode] = useState('skip-duplicates');
+  const [dryRun, setDryRun] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState(null);
+
+  const submit = async () => {
+    setBusy(true);
+    setError('');
+    setResult(null);
+    try {
+      const outcome = await submitComponents(components, { token: token.trim(), mode, dryRun });
+      setResult(outcome);
+      if (!outcome.rejected && !dryRun && outcome.report.imported > 0) {
+        toast.show(`Imported ${pluralize(outcome.report.imported, 'component')} into the catalog`, { type: 'success' });
+      }
+    } catch (failure) {
+      setError(describeSubmitError(failure));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const report = result?.report;
+  return (
+    <section className="impex__card" aria-labelledby="submit-backend">
+      <h2 id="submit-backend" className="impex__heading">Submit to the catalog (admin)</h2>
+      <p className="impex__intro">
+        Sends the {pluralize(components.length, 'selected component')} to the server&rsquo;s controlled import. It needs the admin
+        token configured on the server. The token stays in this page&rsquo;s memory only. Existing components are never overwritten.
+      </p>
+      <div className="field">
+        <label className="field__label" htmlFor={tokenId}>Admin token</label>
+        <input id={tokenId} type="password" className="input" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} />
+      </div>
+      <div className="field">
+        <label className="field__label" htmlFor={modeId}>If something is wrong</label>
+        <select id={modeId} className="input" value={mode} onChange={(e) => setMode(e.target.value)}>
+          {IMPORT_MODES.map((option) => <option key={option.value} value={option.value}>{option.label}: {option.description}</option>)}
+        </select>
+      </div>
+      <label className="impex__copy">
+        <input type="checkbox" checked={dryRun} onChange={(e) => setDryRun(e.target.checked)} />
+        Dry run (check only, write nothing)
+      </label>
+      <div className="impex__row">
+        <button type="button" className="btn btn--primary" onClick={submit} disabled={busy || token.trim() === '' || components.length === 0} aria-busy={busy || undefined}>
+          {busy ? 'Submitting…' : dryRun ? 'Check with server' : 'Submit to catalog'}
+        </button>
+      </div>
+      {error && <p className="field__error" role="alert">{error}</p>}
+      {report && (
+        <div className="impex__report" role="status" aria-label="Import report">
+          <p>
+            <strong>{result.rejected ? 'Nothing was imported (strict mode).' : report.dryRun ? 'Dry run finished.' : 'Import finished.'}</strong>{' '}
+            {report.imported} {report.dryRun ? 'would be imported' : 'imported'}, {report.skipped} skipped, {report.invalid} invalid.
+          </p>
+          <ul className="impex__list">
+            {report.items.map((item) => (
+              <li key={`${item.index}-${item.slug}`} className="impex__item">
+                <code className="impex__slug">{item.slug ?? `#${item.index + 1}`}</code> {STATUS_LABELS[item.status] ?? item.status}
+                {item.messages?.length > 0 && <ul className="impex__detail impex__problems">{item.messages.map((message) => <li key={message}>{message}</li>)}</ul>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function ExportComponents() {
   const components = useLocalComponents();
   const toast = useToast();
@@ -234,6 +321,7 @@ export function ExportComponents() {
           </button>
         </div>
       </section>
+      {isApiEnabled() && <SubmitToBackend components={selected} />}
     </div>
   );
 }

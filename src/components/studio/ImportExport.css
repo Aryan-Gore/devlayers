@@ -20,3 +20,5 @@
 .impex__problems { color: var(--danger); }
 .impex__copy { display: inline-flex; align-items: center; gap: var(--space-2); font-weight: 600; cursor: pointer; }
 #import-file:focus-visible + label { box-shadow: 0 0 0 4px var(--accent-ring); }
+
+.impex__report { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-subtle); color: var(--text); }
