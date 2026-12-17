@@ -1,5 +1,6 @@
 import PreviewFrame from './PreviewFrame';
 import ReactPreview from './ReactPreview';
+import { hasReactPreview } from './reactDemos';
 import ErrorBoundary from '../common/ErrorBoundary';
 import './ComponentPreview.css';
 
@@ -9,7 +10,13 @@ import './ComponentPreview.css';
  * HTML/CSS/JS version in the sandboxed iframe.
  */
 export default function ComponentPreview({ component, framework }) {
-  const isReact = framework === 'React';
+  // Only first-party React implementations that ship inside this app are ever rendered. React source that
+  // arrives from the browser's local storage or from the API is data: it is shown as text and NEVER executed,
+  // so the HTML/CSS/JS preview stands in for it. (An API component whose slug matches a bundled one renders the
+  // bundled code, not the code from the response.)
+  const canRunReact = component.source === 'builtin' || (component.source === 'remote' && hasReactPreview(component.slug));
+  const isLocal = !canRunReact;
+  const isReact = framework === 'React' && canRunReact;
 
   return (
     <section className="cpreview" aria-label="Live preview">
@@ -18,6 +25,7 @@ export default function ComponentPreview({ component, framework }) {
         <p className="cpreview__label">
           Live preview
           <span>{isReact ? 'React · isolated shadow root' : 'HTML + CSS + JavaScript · sandboxed iframe'}</span>
+          {isLocal && framework === 'React' && <span> · React source is shown as text, not executed</span>}
         </p>
       </div>
 

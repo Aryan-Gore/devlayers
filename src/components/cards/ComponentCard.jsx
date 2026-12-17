@@ -12,12 +12,13 @@ import './ComponentCard.css';
  * `linkState` is forwarded to the details route (used for "Back to Explore").
  */
 function ComponentCard({ component, linkState }) {
-  const { id, slug, name, description, category, frameworks, author, code, previewType } = component;
+  const { id, slug, name, description, category, frameworks, author, code, previewType, source } = component;
 
   return (
     <article className="ccard">
       <div className="ccard__preview">
         <PreviewFrame code={code} title={name} previewType={previewType} />
+        {source === 'local' && <span className="badge badge--local ccard__source">Local</span>}
       </div>
 
       <div className="ccard__body">

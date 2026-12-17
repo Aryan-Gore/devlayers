@@ -32,3 +32,5 @@
   .details__aside { position: static; }
   .details__title { font-size: var(--text-3xl); }
 }
+
+.details__category .badge--local { margin-left: var(--space-3); vertical-align: middle; text-transform: none; letter-spacing: 0; }

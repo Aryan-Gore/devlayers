@@ -44,6 +44,18 @@ button,input,select,textarea{font:inherit}
 `;
 }
 
+/**
+ * Reports runtime errors from the sandboxed document to the parent page (Studio's live
+ * preview shows them). The message is plain text; the parent checks the sender and the shape.
+ */
+const ERROR_REPORTER = `<script>
+(function(){
+  function send(message, line){ try { parent.postMessage({ type: 'devlayers-preview-error', message: String(message).slice(0, 300), line: line || null }, '*'); } catch (e) {} }
+  window.addEventListener('error', function(e){ send(e.message || 'Script error', e.lineno); });
+  window.addEventListener('unhandledrejection', function(e){ send((e.reason && e.reason.message) || e.reason || 'Unhandled promise rejection'); });
+})();
+</script>`;
+
 /** Prevents code from closing our own <script>/<style> wrapper early. */
 function escapeClosing(source, tag) {
   return String(source ?? '').replace(new RegExp(`</(${tag})`, 'gi'), '<\\/$1');
@@ -51,9 +63,9 @@ function escapeClosing(source, tag) {
 
 /**
  * @param {{html?: string, css?: string, javascript?: string}} code
- * @param {{flush?: boolean}} [options]
+ * @param {{flush?: boolean, reportErrors?: boolean}} [options]
  */
-export function buildPreviewDocument(code = {}, { flush = false } = {}) {
+export function buildPreviewDocument(code = {}, { flush = false, reportErrors = false } = {}) {
   const script = code.javascript ? `<script>\n${escapeClosing(code.javascript, 'script')}\n</script>` : '';
 
   return `<!doctype html>
@@ -64,6 +76,7 @@ export function buildPreviewDocument(code = {}, { flush = false } = {}) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>${baseCss({ flush })}</style>
 <style>${escapeClosing(code.css, 'style')}</style>
+${reportErrors ? ERROR_REPORTER : ''}
 </head>
 <body>
 ${code.html ?? ''}

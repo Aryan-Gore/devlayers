@@ -1,0 +1,12 @@
+INSERT INTO categories (name, slug, description) VALUES ('Buttons', 'buttons', 'Actions, toggles and button groups');
+INSERT INTO categories (name, slug, description) VALUES ('Cards', 'cards', 'Content, pricing and profile cards');
+INSERT INTO categories (name, slug, description) VALUES ('Navigation', 'navigation', 'Navbars, tabs and menus');
+INSERT INTO categories (name, slug, description) VALUES ('Forms', 'forms', 'Inputs, switches and validation');
+INSERT INTO categories (name, slug, description) VALUES ('Loaders', 'loaders', 'Spinners, skeletons and progress');
+INSERT INTO categories (name, slug, description) VALUES ('Modals', 'modals', 'Dialogs, drawers and overlays');
+INSERT INTO categories (name, slug, description) VALUES ('Tooltips', 'tooltips', 'Hints and popovers');
+INSERT INTO categories (name, slug, description) VALUES ('Background Effects', 'background-effects', 'Grids, spotlights and patterns');
+INSERT INTO categories (name, slug, description) VALUES ('Animations', 'animations', 'Micro-interactions and motion');
+INSERT INTO categories (name, slug, description) VALUES ('Layouts', 'layouts', 'Heroes, footers, grids and app shells');
+INSERT INTO categories (name, slug, description) VALUES ('Dashboards', 'dashboards', 'Stat cards, charts and metrics');
+INSERT INTO categories (name, slug, description) VALUES ('Advanced Components', 'advanced-components', 'Tables, accordions and command menus');

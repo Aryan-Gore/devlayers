@@ -1,0 +1,173 @@
+{
+ "format": "devlayers-components",
+ "version": 1,
+ "components": [
+  {
+   "id": "cmp-001",
+   "slug": "primary-button",
+   "name": "Primary Button",
+   "description": "Primary Button used by the automated tests of the API.",
+   "category": "Buttons",
+   "frameworks": [
+    "HTML",
+    "CSS",
+    "JavaScript"
+   ],
+   "tags": [
+    "button",
+    "primary"
+   ],
+   "author": "DevLayers",
+   "license": "MIT",
+   "createdAt": "2026-01-10",
+   "popularity": 900,
+   "featured": true,
+   "previewType": "card",
+   "code": {
+    "html": "<div class=\"primary-button\">Primary Button</div>",
+    "css": ".primary-button{color:red}",
+    "javascript": "console.log(1)",
+    "react": ""
+   }
+  },
+  {
+   "id": "cmp-002",
+   "slug": "ghost-button",
+   "name": "Ghost Button",
+   "description": "Ghost Button used by the automated tests of the API.",
+   "category": "Buttons",
+   "frameworks": [
+    "HTML",
+    "CSS"
+   ],
+   "tags": [
+    "button",
+    "ghost"
+   ],
+   "author": "DevLayers",
+   "license": "MIT",
+   "createdAt": "2026-02-10",
+   "popularity": 500,
+   "featured": false,
+   "previewType": "card",
+   "code": {
+    "html": "<div class=\"ghost-button\">Ghost Button</div>",
+    "css": ".ghost-button{color:red}",
+    "javascript": "",
+    "react": ""
+   }
+  },
+  {
+   "id": "cmp-003",
+   "slug": "glass-card",
+   "name": "Glass Card",
+   "description": "Glass Card used by the automated tests of the API.",
+   "category": "Cards",
+   "frameworks": [
+    "HTML",
+    "CSS",
+    "React"
+   ],
+   "tags": [
+    "glass",
+    "modern"
+   ],
+   "author": "DevLayers",
+   "license": "MIT",
+   "createdAt": "2026-03-10",
+   "popularity": 700,
+   "featured": true,
+   "previewType": "card",
+   "code": {
+    "html": "<div class=\"glass-card\">Glass Card</div>",
+    "css": ".glass-card{color:red}",
+    "javascript": "",
+    "react": "export default function C(){return <div>Glass Card</div>}"
+   }
+  },
+  {
+   "id": "cmp-004",
+   "slug": "pricing-card",
+   "name": "Pricing Card",
+   "description": "Pricing Card used by the automated tests of the API.",
+   "category": "Cards",
+   "frameworks": [
+    "HTML",
+    "CSS",
+    "JavaScript",
+    "React"
+   ],
+   "tags": [
+    "pricing",
+    "modern"
+   ],
+   "author": "DevLayers",
+   "license": "MIT",
+   "createdAt": "2026-04-10",
+   "popularity": 300,
+   "featured": false,
+   "previewType": "card",
+   "code": {
+    "html": "<div class=\"pricing-card\">Pricing Card</div>",
+    "css": ".pricing-card{color:red}",
+    "javascript": "console.log(1)",
+    "react": "export default function C(){return <div>Pricing Card</div>}"
+   }
+  },
+  {
+   "id": "cmp-005",
+   "slug": "spinner-loader",
+   "name": "Spinner Loader",
+   "description": "Spinner Loader used by the automated tests of the API.",
+   "category": "Loaders",
+   "frameworks": [
+    "HTML",
+    "CSS"
+   ],
+   "tags": [
+    "loader",
+    "animation"
+   ],
+   "author": "DevLayers",
+   "license": "MIT",
+   "createdAt": "2026-05-10",
+   "popularity": 100,
+   "featured": false,
+   "previewType": "card",
+   "code": {
+    "html": "<div class=\"spinner-loader\">Spinner Loader</div>",
+    "css": ".spinner-loader{color:red}",
+    "javascript": "",
+    "react": ""
+   }
+  },
+  {
+   "id": "cmp-006",
+   "slug": "data-table",
+   "name": "Data Table",
+   "description": "Data Table used by the automated tests of the API.",
+   "category": "Advanced Components",
+   "frameworks": [
+    "HTML",
+    "CSS",
+    "JavaScript"
+   ],
+   "tags": [
+    "table",
+    "data"
+   ],
+   "author": "DevLayers",
+   "license": "MIT",
+   "createdAt": "2026-06-10",
+   "popularity": 600,
+   "featured": false,
+   "previewType": "card",
+   "code": {
+    "html": "<div class=\"data-table\">Data Table</div>",
+    "css": ".data-table{color:red}",
+    "javascript": "console.log(1)",
+    "react": ""
+   }
+  }
+ ]
+}

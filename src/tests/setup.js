@@ -1,7 +1,11 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach } from 'vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { favoritesStore } from '../services/favoritesStore';
+import { localStore } from '../services/localComponentService';
+
+// Lazy route chunks and the catalog load asynchronously; slow machines need more than the 1s default.
+configure({ asyncUtilTimeout: 8000 });
 
 // jsdom lacks these browser APIs; stubs keep components that feature-detect them simple.
 if (!window.matchMedia) {
@@ -29,6 +33,7 @@ beforeEach(() => {
   localStorage.clear();
   document.documentElement.removeAttribute('data-theme');
   favoritesStore.reload();
+  localStore.reload();
 });
 
 afterEach(() => {

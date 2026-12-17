@@ -1,0 +1,7 @@
+.confirm { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: var(--space-4); background: rgba(0, 0, 0, 0.55); }
+.confirm__dialog { width: min(440px, 100%); padding: var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-lg, 0 20px 50px rgba(0, 0, 0, 0.3)); }
+.confirm__title { font-size: var(--text-xl); overflow-wrap: anywhere; }
+.confirm__text { margin-top: var(--space-3); }
+.confirm__actions { display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-6); }
+.btn--danger { background: #be123c; color: #fff; }
+.btn--danger:hover { filter: brightness(0.92); }
