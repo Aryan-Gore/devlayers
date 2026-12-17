@@ -45,7 +45,7 @@ describe('routes', () => {
   it('shows a not-found page for an unknown slug', async () => {
     renderApp('/components/does-not-exist');
     expect(await screen.findByRole('heading', { level: 1, name: 'Component not found' })).toBeInTheDocument();
-    expect(document.title).toContain('Component not found');
+    await waitFor(() => expect(document.title).toContain('Component not found'));
   });
 
   it('shows a not-found page for unknown routes and /404', async () => {

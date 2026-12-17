@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "export:catalog": "node scripts/export-catalog.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.91.0",
