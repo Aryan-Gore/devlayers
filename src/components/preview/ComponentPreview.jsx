@@ -1,5 +1,6 @@
 import PreviewFrame from './PreviewFrame';
 import ReactPreview from './ReactPreview';
+import { hasReactPreview } from './reactDemos';
 import ErrorBoundary from '../common/ErrorBoundary';
 import './ComponentPreview.css';
 
@@ -9,10 +10,13 @@ import './ComponentPreview.css';
  * HTML/CSS/JS version in the sandboxed iframe.
  */
 export default function ComponentPreview({ component, framework }) {
-  const isLocal = component.source === 'local';
-  // Built-in React previews render the real first-party component. Locally created React code is
-  // user-written text and is NEVER executed, so the HTML/CSS/JS preview stands in for it.
-  const isReact = framework === 'React' && !isLocal;
+  // Only first-party React implementations that ship inside this app are ever rendered. React source that
+  // arrives from the browser's local storage or from the API is data: it is shown as text and NEVER executed,
+  // so the HTML/CSS/JS preview stands in for it. (An API component whose slug matches a bundled one renders the
+  // bundled code, not the code from the response.)
+  const canRunReact = component.source === 'builtin' || (component.source === 'remote' && hasReactPreview(component.slug));
+  const isLocal = !canRunReact;
+  const isReact = framework === 'React' && canRunReact;
 
   return (
     <section className="cpreview" aria-label="Live preview">
