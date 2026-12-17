@@ -1,0 +1,962 @@
+{
+  "format": "devlayers-components",
+  "version": 1,
+  "exportedAt": "2026-12-16T05:01:28.688Z",
+  "components": [
+    {
+      "id": "cmp-030",
+      "slug": "accordion",
+      "name": "Accordion",
+      "description": "Expandable FAQ-style sections with proper aria-expanded state, single-open behavior and smooth height animation.",
+      "category": "Advanced Components",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "accordion",
+        "faq",
+        "disclosure",
+        "aria"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-10",
+      "popularity": 800,
+      "featured": true,
+      "previewType": "card",
+      "code": {
+        "html": "<div class=\"dl-acc\">\n  <h3 class=\"dl-acc__item\">\n    <button type=\"button\" class=\"dl-acc__btn\" id=\"acc-1\" aria-expanded=\"true\" aria-controls=\"acc-p1\">What is included in the free plan?</button>\n  </h3>\n  <div class=\"dl-acc__panel is-open\" id=\"acc-p1\" role=\"region\" aria-labelledby=\"acc-1\">\n    <div><p>Unlimited public projects, community support and all core components.</p></div>\n  </div>\n\n  <h3 class=\"dl-acc__item\">\n    <button type=\"button\" class=\"dl-acc__btn\" id=\"acc-2\" aria-expanded=\"false\" aria-controls=\"acc-p2\">Can I use components commercially?</button>\n  </h3>\n  <div class=\"dl-acc__panel\" id=\"acc-p2\" role=\"region\" aria-labelledby=\"acc-2\">\n    <div><p>Yes. Each component lists its license, and most are MIT licensed.</p></div>\n  </div>\n\n  <h3 class=\"dl-acc__item\">\n    <button type=\"button\" class=\"dl-acc__btn\" id=\"acc-3\" aria-expanded=\"false\" aria-controls=\"acc-p3\">How do I customize the colors?</button>\n  </h3>\n  <div class=\"dl-acc__panel\" id=\"acc-p3\" role=\"region\" aria-labelledby=\"acc-3\">\n    <div><p>Override the CSS custom properties at the top of each stylesheet.</p></div>\n  </div>\n</div>",
+        "css": ".dl-acc {\n  width: 420px;\n  max-width: 100%;\n  border: 1px solid #E5E7EB;\n  border-radius: 14px;\n  background: #fff;\n  overflow: hidden;\n}\n\n.dl-acc__item {\n  margin: 0;\n  border-top: 1px solid #E5E7EB;\n}\n\n.dl-acc__item:first-child { border-top: 0; }\n\n.dl-acc__btn {\n  position: relative;\n  width: 100%;\n  padding: 16px 48px 16px 20px;\n  border: 0;\n  background: #fff;\n  color: #111827;\n  font-size: 15px;\n  font-weight: 600;\n  text-align: left;\n  cursor: pointer;\n  transition: background 160ms ease;\n}\n\n.dl-acc__btn:hover { background: #F9FAFB; }\n.dl-acc__btn:focus-visible { outline: 3px solid #FECDD3; outline-offset: -3px; }\n\n.dl-acc__btn::after {\n  content: '';\n  position: absolute;\n  top: 50%;\n  right: 22px;\n  width: 8px;\n  height: 8px;\n  border-right: 2px solid #6B7280;\n  border-bottom: 2px solid #6B7280;\n  transform: translateY(-70%) rotate(45deg);\n  transition: transform 200ms ease;\n}\n\n.dl-acc__btn[aria-expanded='true'] { color: #BE123C; }\n.dl-acc__btn[aria-expanded='true']::after { transform: translateY(-30%) rotate(-135deg); border-color: #BE123C; }\n\n.dl-acc__panel {\n  display: grid;\n  grid-template-rows: 0fr;\n  transition: grid-template-rows 240ms ease;\n}\n\n.dl-acc__panel.is-open { grid-template-rows: 1fr; }\n.dl-acc__panel > div { overflow: hidden; }\n\n.dl-acc__panel p {\n  margin: 0;\n  padding: 0 20px 18px;\n  color: #4B5563;\n  font-size: 14px;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-acc__panel,\n  .dl-acc__btn::after { transition: none; }\n}",
+        "javascript": "const root = document.querySelector('.dl-acc');\nconst buttons = Array.from(root.querySelectorAll('.dl-acc__btn'));\n\nfunction setOpen(button, open) {\n  const panel = document.getElementById(button.getAttribute('aria-controls'));\n  button.setAttribute('aria-expanded', String(open));\n  panel.classList.toggle('is-open', open);\n}\n\nroot.addEventListener('click', (event) => {\n  const button = event.target.closest('.dl-acc__btn');\n  if (!button) return;\n\n  const willOpen = button.getAttribute('aria-expanded') !== 'true';\n  // Single-open: close every other section first.\n  buttons.forEach((item) => setOpen(item, false));\n  setOpen(button, willOpen);\n});",
+        "react": "import { useId, useState } from 'react';\nimport './Accordion.css';\n\nconst ITEMS = [\n  { title: 'What is included in the free plan?', body: 'Unlimited public projects, community support and all core components.' },\n  { title: 'Can I use components commercially?', body: 'Yes. Each component lists its license, and most are MIT licensed.' },\n  { title: 'How do I customize the colors?', body: 'Override the CSS custom properties at the top of each stylesheet.' },\n];\n\nexport default function Accordion({ items = ITEMS, defaultOpen = 0 }) {\n  const [open, setOpen] = useState(defaultOpen);\n  const base = useId();\n\n  return (\n    <div className=\"dl-acc\">\n      {items.map((item, index) => {\n        const expanded = open === index;\n        return (\n          <div key={item.title}>\n            <h3 className=\"dl-acc__item\">\n              <button\n                type=\"button\"\n                className=\"dl-acc__btn\"\n                id={base + '-btn-' + index}\n                aria-expanded={expanded}\n                aria-controls={base + '-panel-' + index}\n                onClick={() => setOpen(expanded ? null : index)}\n              >\n                {item.title}\n              </button>\n            </h3>\n            <div\n              className={'dl-acc__panel' + (expanded ? ' is-open' : '')}\n              id={base + '-panel-' + index}\n              role=\"region\"\n              aria-labelledby={base + '-btn-' + index}\n            >\n              <div>\n                <p>{item.body}</p>\n              </div>\n            </div>\n          </div>\n        );\n      })}\n    </div>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-015",
+      "slug": "bar-chart",
+      "name": "Animated Bar Chart",
+      "description": "A dependency-free bar chart rendered from data with hover values.",
+      "category": "Dashboards",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "chart",
+        "bar",
+        "data",
+        "visualization"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-11",
+      "popularity": 590,
+      "featured": false,
+      "previewType": "card",
+      "code": {
+        "html": "<figure class=\"dl-chart\" role=\"img\" aria-label=\"Monthly signups, growing from 120 in June to 340 in November\">\n  <div class=\"dl-chart__bars\" id=\"dl-bars\"></div>\n  <figcaption>Monthly signups</figcaption>\n</figure>",
+        "css": ".dl-chart {\n  width: 420px;\n  margin: 0;\n  padding: 24px;\n  border: 1px solid #E5E7EB;\n  border-radius: 16px;\n  background: #fff;\n}\n\n.dl-chart__bars {\n  display: flex;\n  align-items: flex-end;\n  gap: 14px;\n  height: 180px;\n}\n\n.dl-bar {\n  position: relative;\n  flex: 1;\n  display: flex;\n  flex-direction: column;\n  justify-content: flex-end;\n  height: 100%;\n  text-align: center;\n}\n\n.dl-bar__fill {\n  width: 100%;\n  border-radius: 8px 8px 0 0;\n  background: #FECDD3;\n  transform-origin: bottom;\n  animation: dl-grow 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;\n  transition: background 160ms ease;\n}\n\n.dl-bar:hover .dl-bar__fill {\n  background: #E11D48;\n}\n\n.dl-bar__value {\n  margin-bottom: 4px;\n  color: #BE123C;\n  font-size: 12px;\n  font-weight: 700;\n  opacity: 0;\n  transition: opacity 160ms ease;\n}\n\n.dl-bar:hover .dl-bar__value {\n  opacity: 1;\n}\n\n.dl-bar__label {\n  margin-top: 8px;\n  color: #6B7280;\n  font-size: 12px;\n}\n\n.dl-chart figcaption {\n  margin-top: 16px;\n  padding-top: 14px;\n  border-top: 1px solid #F3F4F6;\n  color: #374151;\n  font-size: 13px;\n  font-weight: 600;\n}\n\n@keyframes dl-grow {\n  from { transform: scaleY(0); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-bar__fill { animation: none; }\n}",
+        "javascript": "const data = [\n  { label: 'Jun', value: 120 },\n  { label: 'Jul', value: 180 },\n  { label: 'Aug', value: 150 },\n  { label: 'Sep', value: 240 },\n  { label: 'Oct', value: 290 },\n  { label: 'Nov', value: 340 },\n];\n\nconst container = document.getElementById('dl-bars');\nconst max = Math.max(...data.map((item) => item.value));\n\ndata.forEach((item, index) => {\n  const bar = document.createElement('div');\n  bar.className = 'dl-bar';\n\n  const value = document.createElement('span');\n  value.className = 'dl-bar__value';\n  value.textContent = item.value;\n\n  const fill = document.createElement('div');\n  fill.className = 'dl-bar__fill';\n  fill.style.height = (item.value / max) * 78 + '%';\n  fill.style.animationDelay = index * 70 + 'ms';\n\n  const label = document.createElement('span');\n  label.className = 'dl-bar__label';\n  label.textContent = item.label;\n\n  bar.append(value, fill, label);\n  container.appendChild(bar);\n});",
+        "react": "import './BarChart.css';\n\nconst DEFAULT_DATA = [\n  { label: 'Jun', value: 120 },\n  { label: 'Jul', value: 180 },\n  { label: 'Aug', value: 150 },\n  { label: 'Sep', value: 240 },\n  { label: 'Oct', value: 290 },\n  { label: 'Nov', value: 340 },\n];\n\nexport default function BarChart({ data = DEFAULT_DATA, title = 'Monthly signups' }) {\n  const max = Math.max(...data.map((item) => item.value));\n  const first = data[0];\n  const last = data[data.length - 1];\n\n  return (\n    <figure\n      className=\"dl-chart\"\n      role=\"img\"\n      aria-label={title + ', from ' + first.value + ' in ' + first.label + ' to ' + last.value + ' in ' + last.label}\n    >\n      <div className=\"dl-chart__bars\">\n        {data.map((item, index) => (\n          <div className=\"dl-bar\" key={item.label}>\n            <span className=\"dl-bar__value\">{item.value}</span>\n            <div\n              className=\"dl-bar__fill\"\n              style={{ height: (item.value / max) * 78 + '%', animationDelay: index * 70 + 'ms' }}\n            />\n            <span className=\"dl-bar__label\">{item.label}</span>\n          </div>\n        ))}\n      </div>\n      <figcaption>{title}</figcaption>\n    </figure>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-027",
+      "slug": "bento-grid",
+      "name": "Bento Grid",
+      "description": "A responsive bento-style feature grid with mixed tile sizes that collapses cleanly on small screens.",
+      "category": "Layouts",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "React"
+      ],
+      "tags": [
+        "layout",
+        "grid",
+        "bento",
+        "responsive"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-12",
+      "popularity": 680,
+      "featured": false,
+      "previewType": "wide",
+      "code": {
+        "html": "<section class=\"dl-bento\" aria-label=\"Product highlights\">\n  <article class=\"dl-bento__tile dl-bento__tile--wide\">\n    <span class=\"dl-bento__tag\">Analytics</span>\n    <h3>Understand every release</h3>\n    <p>Track adoption and performance without leaving your editor.</p>\n  </article>\n  <article class=\"dl-bento__tile\">\n    <span class=\"dl-bento__tag\">Speed</span>\n    <h3>Instant builds</h3>\n    <p>Incremental by default.</p>\n  </article>\n  <article class=\"dl-bento__tile\">\n    <span class=\"dl-bento__tag\">Security</span>\n    <h3>Safe by design</h3>\n    <p>Least-privilege access.</p>\n  </article>\n  <article class=\"dl-bento__tile dl-bento__tile--accent\">\n    <span class=\"dl-bento__tag\">Teams</span>\n    <h3>Built to collaborate</h3>\n    <p>Share, review and ship together.</p>\n  </article>\n</section>",
+        "css": ".dl-bento {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  grid-auto-rows: minmax(120px, auto);\n  gap: 14px;\n  width: 100%;\n  max-width: 720px;\n}\n\n.dl-bento__tile {\n  display: flex;\n  flex-direction: column;\n  justify-content: flex-end;\n  padding: 20px;\n  border: 1px solid #E5E7EB;\n  border-radius: 18px;\n  background: #fff;\n  transition: transform 200ms ease, box-shadow 200ms ease;\n}\n\n.dl-bento__tile:hover {\n  transform: translateY(-2px);\n  box-shadow: 0 10px 26px rgba(17, 24, 39, 0.08);\n}\n\n.dl-bento__tile--wide {\n  grid-column: span 2;\n  grid-row: span 2;\n  background: #111827;\n  border-color: #111827;\n}\n\n.dl-bento__tile--wide h3 { color: #fff; font-size: 24px; }\n.dl-bento__tile--wide p { color: #D1D5DB; }\n.dl-bento__tile--wide .dl-bento__tag { background: rgba(244, 63, 94, 0.16); color: #FDA4AF; }\n\n.dl-bento__tile--accent {\n  grid-column: span 3;\n  flex-direction: row;\n  align-items: center;\n  gap: 14px;\n  background: #FFF1F2;\n  border-color: #FECDD3;\n}\n\n.dl-bento__tag {\n  align-self: flex-start;\n  margin-bottom: auto;\n  padding: 3px 10px;\n  border-radius: 999px;\n  background: #FFE4E6;\n  color: #BE123C;\n  font-size: 11px;\n  font-weight: 700;\n  letter-spacing: 0.04em;\n  text-transform: uppercase;\n}\n\n.dl-bento__tile h3 { margin: 12px 0 4px; font-size: 16px; color: #111827; }\n.dl-bento__tile p { margin: 0; color: #4B5563; font-size: 13px; }\n\n.dl-bento__tile--accent .dl-bento__tag { margin: 0; }\n.dl-bento__tile--accent h3 { margin: 0; }\n\n@media (max-width: 560px) {\n  .dl-bento { grid-template-columns: 1fr; }\n  .dl-bento__tile--wide,\n  .dl-bento__tile--accent { grid-column: auto; grid-row: auto; }\n  .dl-bento__tile--accent { flex-direction: column; align-items: flex-start; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-bento__tile { transition: none; }\n  .dl-bento__tile:hover { transform: none; }\n}",
+        "javascript": "",
+        "react": "import './BentoGrid.css';\n\nconst TILES = [\n  { tag: 'Analytics', title: 'Understand every release', text: 'Track adoption and performance without leaving your editor.', variant: 'wide' },\n  { tag: 'Speed', title: 'Instant builds', text: 'Incremental by default.' },\n  { tag: 'Security', title: 'Safe by design', text: 'Least-privilege access.' },\n  { tag: 'Teams', title: 'Built to collaborate', text: 'Share, review and ship together.', variant: 'accent' },\n];\n\nexport default function BentoGrid({ tiles = TILES }) {\n  return (\n    <section className=\"dl-bento\" aria-label=\"Product highlights\">\n      {tiles.map((tile) => (\n        <article\n          key={tile.title}\n          className={'dl-bento__tile' + (tile.variant ? ' dl-bento__tile--' + tile.variant : '')}\n        >\n          <span className=\"dl-bento__tag\">{tile.tag}</span>\n          <h3>{tile.title}</h3>\n          <p>{tile.text}</p>\n        </article>\n      ))}\n    </section>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-017",
+      "slug": "button-group",
+      "name": "Segmented Button Group",
+      "description": "A connected group of toggle buttons for switching between views, with clear pressed states.",
+      "category": "Buttons",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "button",
+        "group",
+        "segmented",
+        "toggle"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-05",
+      "popularity": 480,
+      "featured": false,
+      "previewType": "inline",
+      "code": {
+        "html": "<div class=\"dl-seg\" role=\"group\" aria-label=\"Layout view\">\n  <button type=\"button\" aria-pressed=\"true\">List</button>\n  <button type=\"button\" aria-pressed=\"false\">Grid</button>\n  <button type=\"button\" aria-pressed=\"false\">Board</button>\n</div>\n<p class=\"dl-seg__out\" role=\"status\">Showing: List</p>",
+        "css": ".dl-seg {\n  display: inline-flex;\n  padding: 4px;\n  border: 1px solid #E5E7EB;\n  border-radius: 12px;\n  background: #F3F4F6;\n}\n\n.dl-seg button {\n  padding: 8px 20px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  color: #4B5563;\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;\n}\n\n.dl-seg button:hover {\n  color: #111827;\n}\n\n.dl-seg button[aria-pressed='true'] {\n  background: #fff;\n  color: #BE123C;\n  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.12);\n}\n\n.dl-seg button:focus-visible {\n  outline: 3px solid #FECDD3;\n  outline-offset: 1px;\n}\n\n.dl-seg__out {\n  margin: 14px 0 0;\n  color: #4B5563;\n  font-size: 13px;\n  text-align: center;\n}",
+        "javascript": "const group = document.querySelector('.dl-seg');\nconst output = document.querySelector('.dl-seg__out');\n\ngroup.addEventListener('click', (event) => {\n  const button = event.target.closest('button');\n  if (!button) return;\n\n  group.querySelectorAll('button').forEach((item) => {\n    item.setAttribute('aria-pressed', String(item === button));\n  });\n  output.textContent = 'Showing: ' + button.textContent;\n});",
+        "react": "import { useState } from 'react';\nimport './ButtonGroup.css';\n\nconst OPTIONS = ['List', 'Grid', 'Board'];\n\nexport default function ButtonGroup({ options = OPTIONS, defaultValue = options[0], onChange }) {\n  const [value, setValue] = useState(defaultValue);\n\n  const select = (option) => {\n    setValue(option);\n    onChange?.(option);\n  };\n\n  return (\n    <>\n      <div className=\"dl-seg\" role=\"group\" aria-label=\"Layout view\">\n        {options.map((option) => (\n          <button key={option} type=\"button\" aria-pressed={value === option} onClick={() => select(option)}>\n            {option}\n          </button>\n        ))}\n      </div>\n      <p className=\"dl-seg__out\" role=\"status\">Showing: {value}</p>\n    </>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-013",
+      "slug": "centered-hero",
+      "name": "Centered Hero",
+      "description": "A focused landing hero with badge, headline, supporting text and two actions.",
+      "category": "Layouts",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "React"
+      ],
+      "tags": [
+        "hero",
+        "landing",
+        "headline",
+        "cta"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-02",
+      "popularity": 780,
+      "featured": false,
+      "previewType": "wide",
+      "code": {
+        "html": "<section class=\"dl-hero\">\n  <span class=\"dl-hero__badge\">New &middot; Version 2.0</span>\n  <h1 class=\"dl-hero__title\">Design systems, <em>without the drag.</em></h1>\n  <p class=\"dl-hero__text\">Ship consistent interfaces with a component library your whole team can reuse.</p>\n  <div class=\"dl-hero__actions\">\n    <a class=\"dl-hero__primary\" href=\"#\">Get started</a>\n    <a class=\"dl-hero__secondary\" href=\"#\">Read the docs</a>\n  </div>\n</section>",
+        "css": ".dl-hero {\n  max-width: 620px;\n  text-align: center;\n}\n\n.dl-hero__badge {\n  display: inline-block;\n  padding: 4px 14px;\n  border: 1px solid #FECDD3;\n  border-radius: 999px;\n  background: #FFF1F2;\n  color: #BE123C;\n  font-size: 12px;\n  font-weight: 700;\n}\n\n.dl-hero__title {\n  margin: 18px 0 14px;\n  font-size: clamp(28px, 5vw, 44px);\n  line-height: 1.1;\n  letter-spacing: -0.03em;\n}\n\n.dl-hero__title em {\n  color: #E11D48;\n  font-style: normal;\n}\n\n.dl-hero__text {\n  margin: 0 auto 26px;\n  max-width: 46ch;\n  color: #4B5563;\n  font-size: 17px;\n}\n\n.dl-hero__actions {\n  display: flex;\n  justify-content: center;\n  gap: 12px;\n}\n\n.dl-hero__primary,\n.dl-hero__secondary {\n  padding: 12px 22px;\n  border-radius: 10px;\n  font-weight: 600;\n  text-decoration: none;\n  transition: background 160ms ease;\n}\n\n.dl-hero__primary {\n  background: #E11D48;\n  color: #fff;\n}\n\n.dl-hero__primary:hover {\n  background: #BE123C;\n}\n\n.dl-hero__secondary {\n  border: 1px solid #D1D5DB;\n  background: #fff;\n  color: #111827;\n}\n\n.dl-hero__secondary:hover {\n  background: #F3F4F6;\n}",
+        "javascript": "",
+        "react": "import './CenteredHero.css';\n\nexport default function CenteredHero({\n  badge = 'New \\u00b7 Version 2.0',\n  title = 'Design systems,',\n  highlight = 'without the drag.',\n  text = 'Ship consistent interfaces with a component library your whole team can reuse.',\n  primary = { label: 'Get started', href: '#' },\n  secondary = { label: 'Read the docs', href: '#' },\n}) {\n  return (\n    <section className=\"dl-hero\">\n      {badge && <span className=\"dl-hero__badge\">{badge}</span>}\n      <h1 className=\"dl-hero__title\">\n        {title} <em>{highlight}</em>\n      </h1>\n      <p className=\"dl-hero__text\">{text}</p>\n      <div className=\"dl-hero__actions\">\n        <a className=\"dl-hero__primary\" href={primary.href}>{primary.label}</a>\n        <a className=\"dl-hero__secondary\" href={secondary.href}>{secondary.label}</a>\n      </div>\n    </section>\n  );\n}\n\n// Usage:\n// <CenteredHero\n//   badge=\"New - Version 2.0\"\n//   title=\"Design systems,\"\n//   highlight=\"without the drag.\"\n//   text=\"Ship consistent interfaces with a component library your whole team can reuse.\"\n//   primary={{ label: 'Get started', href: '/start' }}\n//   secondary={{ label: 'Read the docs', href: '/docs' }}\n// />"
+      }
+    },
+    {
+      "id": "cmp-031",
+      "slug": "command-palette",
+      "name": "Command Palette",
+      "description": "A searchable command menu opened with Ctrl or Cmd + K, with live filtering and full keyboard navigation.",
+      "category": "Advanced Components",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "command",
+        "palette",
+        "search",
+        "keyboard"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-11",
+      "popularity": 770,
+      "featured": true,
+      "previewType": "overlay",
+      "code": {
+        "html": "<button class=\"dl-cmd-open\" type=\"button\">\n  Search commands <kbd>Ctrl K</kbd>\n</button>\n<p class=\"dl-cmd-last\" role=\"status\"></p>\n\n<div class=\"dl-cmd-overlay\" hidden>\n  <div class=\"dl-cmd\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Command palette\">\n    <input class=\"dl-cmd__input\" type=\"text\" placeholder=\"Type a command…\" role=\"combobox\" aria-expanded=\"true\" aria-controls=\"dl-cmd-list\" aria-autocomplete=\"list\" autocomplete=\"off\">\n    <ul class=\"dl-cmd__list\" id=\"dl-cmd-list\" role=\"listbox\" aria-label=\"Commands\"></ul>\n    <p class=\"dl-cmd__empty\" hidden>No commands found.</p>\n  </div>\n</div>",
+        "css": ".dl-cmd-open {\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  padding: 10px 14px 10px 18px;\n  border: 1px solid #D1D5DB;\n  border-radius: 10px;\n  background: #fff;\n  color: #374151;\n  font-weight: 600;\n  cursor: pointer;\n}\n\n.dl-cmd-open:hover { background: #F3F4F6; }\n\n.dl-cmd-open kbd {\n  padding: 2px 8px;\n  border: 1px solid #D1D5DB;\n  border-radius: 6px;\n  background: #F9FAFB;\n  color: #4B5563;\n  font: 600 11px ui-monospace, Menlo, Consolas, monospace;\n}\n\n.dl-cmd-last {\n  margin: 12px 0 0;\n  min-height: 20px;\n  color: #4B5563;\n  font-size: 13px;\n  text-align: center;\n}\n\n.dl-cmd-overlay {\n  position: fixed;\n  inset: 0;\n  z-index: 10;\n  display: flex;\n  justify-content: center;\n  align-items: flex-start;\n  padding: 36px 16px;\n  background: rgba(17, 24, 39, 0.5);\n  animation: dl-cmd-fade 140ms ease;\n}\n\n.dl-cmd-overlay[hidden] { display: none; }\n\n.dl-cmd {\n  width: 100%;\n  max-width: 420px;\n  overflow: hidden;\n  border-radius: 16px;\n  background: #fff;\n  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);\n}\n\n.dl-cmd__input {\n  width: 100%;\n  padding: 16px 18px;\n  border: 0;\n  border-bottom: 1px solid #E5E7EB;\n  color: #111827;\n  font-size: 16px;\n}\n\n.dl-cmd__input:focus { outline: none; box-shadow: inset 0 -2px 0 #E11D48; }\n\n.dl-cmd__list {\n  max-height: 220px;\n  margin: 0;\n  padding: 8px;\n  overflow-y: auto;\n  list-style: none;\n}\n\n.dl-cmd__list li {\n  display: flex;\n  justify-content: space-between;\n  padding: 10px 12px;\n  border-radius: 8px;\n  color: #374151;\n  font-size: 14px;\n  cursor: pointer;\n}\n\n.dl-cmd__list li span { color: #6B7280; font-size: 12px; }\n.dl-cmd__list li[aria-selected='true'] { background: #FFF1F2; color: #BE123C; }\n.dl-cmd__list li[aria-selected='true'] span { color: #BE123C; }\n\n.dl-cmd__empty { margin: 0; padding: 22px; color: #4B5563; font-size: 14px; text-align: center; }\n.dl-cmd-open:focus-visible { outline: 3px solid #FECDD3; outline-offset: 2px; }\n\n@keyframes dl-cmd-fade { from { opacity: 0; } }\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-cmd-overlay { animation: none; }\n}",
+        "javascript": "const COMMANDS = [\n  { label: 'New project', hint: 'Create' },\n  { label: 'Open settings', hint: 'Go to' },\n  { label: 'Toggle dark mode', hint: 'Theme' },\n  { label: 'Invite teammate', hint: 'Team' },\n  { label: 'View keyboard shortcuts', hint: 'Help' },\n];\n\nconst openButton = document.querySelector('.dl-cmd-open');\nconst lastRun = document.querySelector('.dl-cmd-last');\nconst overlay = document.querySelector('.dl-cmd-overlay');\nconst input = overlay.querySelector('.dl-cmd__input');\nconst list = overlay.querySelector('.dl-cmd__list');\nconst empty = overlay.querySelector('.dl-cmd__empty');\n\nlet visible = COMMANDS;\nlet active = 0;\n\nfunction render() {\n  list.textContent = '';\n  visible.forEach((command, index) => {\n    const item = document.createElement('li');\n    item.id = 'dl-cmd-' + index;\n    item.setAttribute('role', 'option');\n    item.setAttribute('aria-selected', String(index === active));\n    item.textContent = command.label;\n\n    const hint = document.createElement('span');\n    hint.textContent = command.hint;\n    item.appendChild(hint);\n\n    item.addEventListener('click', () => run(index));\n    item.addEventListener('mousemove', () => {\n      if (active !== index) {\n        active = index;\n        render();\n      }\n    });\n    list.appendChild(item);\n  });\n\n  empty.hidden = visible.length > 0;\n  if (visible.length) input.setAttribute('aria-activedescendant', 'dl-cmd-' + active);\n  else input.removeAttribute('aria-activedescendant');\n}\n\nfunction open() {\n  overlay.hidden = false;\n  input.value = '';\n  visible = COMMANDS;\n  active = 0;\n  render();\n  input.focus();\n}\n\nfunction close() {\n  overlay.hidden = true;\n  openButton.focus();\n}\n\nfunction run(index) {\n  const command = visible[index];\n  if (!command) return;\n  lastRun.textContent = 'Ran: ' + command.label;\n  close();\n}\n\ninput.addEventListener('input', () => {\n  const query = input.value.trim().toLowerCase();\n  visible = COMMANDS.filter((command) => command.label.toLowerCase().includes(query));\n  active = 0;\n  render();\n});\n\ninput.addEventListener('keydown', (event) => {\n  if (event.key === 'ArrowDown' && visible.length) {\n    event.preventDefault();\n    active = (active + 1) % visible.length;\n    render();\n  } else if (event.key === 'ArrowUp' && visible.length) {\n    event.preventDefault();\n    active = (active - 1 + visible.length) % visible.length;\n    render();\n  } else if (event.key === 'Enter') {\n    event.preventDefault();\n    run(active);\n  }\n});\n\noverlay.addEventListener('click', (event) => {\n  if (event.target === overlay) close();\n});\n\nopenButton.addEventListener('click', open);\n\ndocument.addEventListener('keydown', (event) => {\n  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {\n    event.preventDefault();\n    if (overlay.hidden) open();\n    else close();\n  } else if (event.key === 'Escape' && !overlay.hidden) {\n    close();\n  }\n});",
+        "react": "import { useEffect, useRef, useState } from 'react';\nimport './CommandPalette.css';\n\nconst COMMANDS = [\n  { label: 'New project', hint: 'Create' },\n  { label: 'Open settings', hint: 'Go to' },\n  { label: 'Toggle dark mode', hint: 'Theme' },\n  { label: 'Invite teammate', hint: 'Team' },\n  { label: 'View keyboard shortcuts', hint: 'Help' },\n];\n\nexport default function CommandPalette({ commands = COMMANDS, onRun }) {\n  const [open, setOpen] = useState(false);\n  const [query, setQuery] = useState('');\n  const [active, setActive] = useState(0);\n  const [lastRun, setLastRun] = useState('');\n  const openRef = useRef(null);\n  const inputRef = useRef(null);\n\n  const visible = commands.filter((command) => command.label.toLowerCase().includes(query.trim().toLowerCase()));\n\n  const show = () => {\n    setQuery('');\n    setActive(0);\n    setOpen(true);\n  };\n\n  const close = () => {\n    setOpen(false);\n    openRef.current?.focus();\n  };\n\n  const run = (index) => {\n    const command = visible[index];\n    if (!command) return;\n    setLastRun('Ran: ' + command.label);\n    onRun?.(command);\n    close();\n  };\n\n  useEffect(() => {\n    if (open) inputRef.current?.focus();\n  }, [open]);\n\n  useEffect(() => {\n    const onKeyDown = (event) => {\n      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {\n        event.preventDefault();\n        if (open) close();\n        else show();\n      } else if (event.key === 'Escape' && open) {\n        close();\n      }\n    };\n    document.addEventListener('keydown', onKeyDown);\n    return () => document.removeEventListener('keydown', onKeyDown);\n  }, [open]);\n\n  const onInputKeyDown = (event) => {\n    if (event.key === 'ArrowDown' && visible.length) {\n      event.preventDefault();\n      setActive((active + 1) % visible.length);\n    } else if (event.key === 'ArrowUp' && visible.length) {\n      event.preventDefault();\n      setActive((active - 1 + visible.length) % visible.length);\n    } else if (event.key === 'Enter') {\n      event.preventDefault();\n      run(active);\n    }\n  };\n\n  return (\n    <>\n      <button ref={openRef} type=\"button\" className=\"dl-cmd-open\" onClick={show}>\n        Search commands <kbd>Ctrl K</kbd>\n      </button>\n      <p className=\"dl-cmd-last\" role=\"status\">{lastRun}</p>\n\n      {open && (\n        <div className=\"dl-cmd-overlay\" onClick={(event) => event.target === event.currentTarget && close()}>\n          <div className=\"dl-cmd\" role=\"dialog\" aria-modal=\"true\" aria-label=\"Command palette\">\n            <input\n              ref={inputRef}\n              className=\"dl-cmd__input\"\n              type=\"text\"\n              placeholder=\"Type a command…\"\n              role=\"combobox\"\n              aria-expanded=\"true\"\n              aria-controls=\"dl-cmd-list\"\n              aria-autocomplete=\"list\"\n              aria-activedescendant={visible.length ? 'dl-cmd-' + active : undefined}\n              autoComplete=\"off\"\n              value={query}\n              onChange={(event) => {\n                setQuery(event.target.value);\n                setActive(0);\n              }}\n              onKeyDown={onInputKeyDown}\n            />\n            <ul className=\"dl-cmd__list\" id=\"dl-cmd-list\" role=\"listbox\" aria-label=\"Commands\">\n              {visible.map((command, index) => (\n                <li\n                  key={command.label}\n                  id={'dl-cmd-' + index}\n                  role=\"option\"\n                  aria-selected={index === active}\n                  onClick={() => run(index)}\n                  onMouseMove={() => setActive(index)}\n                >\n                  {command.label}\n                  <span>{command.hint}</span>\n                </li>\n              ))}\n            </ul>\n            {visible.length === 0 && <p className=\"dl-cmd__empty\">No commands found.</p>}\n          </div>\n        </div>\n      )}\n    </>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-005",
+      "slug": "confirm-modal",
+      "name": "Confirm Modal",
+      "description": "An accessible confirmation dialog with overlay, Escape to close and focus handling.",
+      "category": "Modals",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "modal",
+        "dialog",
+        "confirm",
+        "overlay"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-10-21",
+      "popularity": 700,
+      "featured": false,
+      "previewType": "overlay",
+      "code": {
+        "html": "<button class=\"dl-open\" type=\"button\">Delete project</button>\n\n<div class=\"dl-overlay\" hidden>\n  <div class=\"dl-modal\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dl-modal-title\">\n    <h3 id=\"dl-modal-title\">Delete this project?</h3>\n    <p>This action cannot be undone. All files and history will be removed.</p>\n    <div class=\"dl-modal__actions\">\n      <button class=\"dl-cancel\" type=\"button\">Cancel</button>\n      <button class=\"dl-confirm\" type=\"button\">Delete</button>\n    </div>\n  </div>\n</div>",
+        "css": ".dl-open,\n.dl-cancel,\n.dl-confirm {\n  padding: 10px 18px;\n  border-radius: 10px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: background 160ms ease;\n}\n\n.dl-open {\n  border: 1px solid #D1D5DB;\n  background: #fff;\n}\n\n.dl-open:hover {\n  background: #F3F4F6;\n}\n\n.dl-overlay {\n  position: fixed;\n  inset: 0;\n  display: grid;\n  place-items: center;\n  padding: 20px;\n  background: rgba(17, 24, 39, 0.55);\n  animation: dl-fade 160ms ease;\n}\n\n.dl-overlay[hidden] {\n  display: none;\n}\n\n.dl-modal {\n  width: 100%;\n  max-width: 400px;\n  padding: 28px;\n  border-radius: 16px;\n  background: #fff;\n  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);\n  animation: dl-pop 200ms ease;\n}\n\n.dl-modal h3 {\n  margin: 0 0 8px;\n  font-size: 20px;\n}\n\n.dl-modal p {\n  margin: 0 0 24px;\n  color: #4B5563;\n  font-size: 14px;\n}\n\n.dl-modal__actions {\n  display: flex;\n  justify-content: flex-end;\n  gap: 10px;\n}\n\n.dl-cancel {\n  border: 1px solid #D1D5DB;\n  background: #fff;\n}\n\n.dl-confirm {\n  border: 0;\n  background: #E11D48;\n  color: #fff;\n}\n\n.dl-confirm:hover {\n  background: #BE123C;\n}\n\n@keyframes dl-fade {\n  from { opacity: 0; }\n}\n\n@keyframes dl-pop {\n  from { opacity: 0; transform: translateY(8px) scale(0.98); }\n}",
+        "javascript": "const openButton = document.querySelector('.dl-open');\nconst overlay = document.querySelector('.dl-overlay');\nconst cancel = document.querySelector('.dl-cancel');\nconst confirmButton = document.querySelector('.dl-confirm');\n\nfunction openModal() {\n  overlay.hidden = false;\n  cancel.focus();\n}\n\nfunction closeModal() {\n  overlay.hidden = true;\n  openButton.focus();\n}\n\nopenButton.addEventListener('click', openModal);\ncancel.addEventListener('click', closeModal);\n\nconfirmButton.addEventListener('click', () => {\n  closeModal();\n  openButton.textContent = 'Deleted ✓';\n});\n\noverlay.addEventListener('click', (event) => {\n  if (event.target === overlay) closeModal();\n});\n\ndocument.addEventListener('keydown', (event) => {\n  if (event.key === 'Escape' && !overlay.hidden) closeModal();\n});",
+        "react": "import { useEffect, useRef } from 'react';\nimport './ConfirmModal.css';\n\nexport default function ConfirmModal({ open, title, children, confirmLabel = 'Delete', onConfirm, onCancel }) {\n  const cancelRef = useRef(null);\n\n  useEffect(() => {\n    if (!open) return undefined;\n    cancelRef.current?.focus();\n    const onKey = (event) => {\n      if (event.key === 'Escape') onCancel();\n    };\n    document.addEventListener('keydown', onKey);\n    return () => document.removeEventListener('keydown', onKey);\n  }, [open, onCancel]);\n\n  if (!open) return null;\n\n  return (\n    <div className=\"dl-overlay\" onClick={(event) => event.target === event.currentTarget && onCancel()}>\n      <div className=\"dl-modal\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dl-modal-title\">\n        <h3 id=\"dl-modal-title\">{title}</h3>\n        <p>{children}</p>\n        <div className=\"dl-modal__actions\">\n          <button ref={cancelRef} type=\"button\" className=\"dl-cancel\" onClick={onCancel}>Cancel</button>\n          <button type=\"button\" className=\"dl-confirm\" onClick={onConfirm}>{confirmLabel}</button>\n        </div>\n      </div>\n    </div>\n  );\n}\n\n// Usage:\n// const [open, setOpen] = useState(false);\n// <ConfirmModal open={open} title=\"Delete this project?\" onCancel={() => setOpen(false)} onConfirm={remove}>\n//   This action cannot be undone.\n// </ConfirmModal>"
+      }
+    },
+    {
+      "id": "cmp-007",
+      "slug": "css-tooltip",
+      "name": "CSS Tooltip",
+      "description": "A keyboard-accessible tooltip in four positions with zero JavaScript.",
+      "category": "Tooltips",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "React"
+      ],
+      "tags": [
+        "tooltip",
+        "hint",
+        "popover",
+        "css"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-09-30",
+      "popularity": 540,
+      "featured": false,
+      "previewType": "inline",
+      "code": {
+        "html": "<div class=\"dl-tips\">\n  <button class=\"dl-tip\" data-tooltip=\"Save changes\" data-position=\"top\" type=\"button\">Top</button>\n  <button class=\"dl-tip\" data-tooltip=\"Copy link\" data-position=\"right\" type=\"button\">Right</button>\n  <button class=\"dl-tip\" data-tooltip=\"Download file\" data-position=\"bottom\" type=\"button\">Bottom</button>\n  <button class=\"dl-tip\" data-tooltip=\"Share with team\" data-position=\"left\" type=\"button\">Left</button>\n</div>",
+        "css": ".dl-tips {\n  display: flex;\n  gap: 56px;\n}\n\n.dl-tip {\n  position: relative;\n  padding: 10px 18px;\n  border: 1px solid #D1D5DB;\n  border-radius: 10px;\n  background: #fff;\n  font-weight: 600;\n  cursor: pointer;\n}\n\n.dl-tip::after {\n  content: attr(data-tooltip);\n  position: absolute;\n  padding: 6px 10px;\n  border-radius: 8px;\n  background: #111827;\n  color: #fff;\n  font-size: 12px;\n  font-weight: 500;\n  white-space: nowrap;\n  pointer-events: none;\n  opacity: 0;\n  transition: opacity 160ms ease, transform 160ms ease;\n}\n\n.dl-tip:hover::after,\n.dl-tip:focus-visible::after {\n  opacity: 1;\n}\n\n.dl-tip[data-position='top']::after {\n  bottom: calc(100% + 10px);\n  left: 50%;\n  transform: translate(-50%, 4px);\n}\n.dl-tip[data-position='top']:hover::after,\n.dl-tip[data-position='top']:focus-visible::after {\n  transform: translate(-50%, 0);\n}\n\n.dl-tip[data-position='bottom']::after {\n  top: calc(100% + 10px);\n  left: 50%;\n  transform: translate(-50%, -4px);\n}\n.dl-tip[data-position='bottom']:hover::after,\n.dl-tip[data-position='bottom']:focus-visible::after {\n  transform: translate(-50%, 0);\n}\n\n.dl-tip[data-position='left']::after {\n  right: calc(100% + 10px);\n  top: 50%;\n  transform: translate(4px, -50%);\n}\n.dl-tip[data-position='left']:hover::after,\n.dl-tip[data-position='left']:focus-visible::after {\n  transform: translate(0, -50%);\n}\n\n.dl-tip[data-position='right']::after {\n  left: calc(100% + 10px);\n  top: 50%;\n  transform: translate(-4px, -50%);\n}\n.dl-tip[data-position='right']:hover::after,\n.dl-tip[data-position='right']:focus-visible::after {\n  transform: translate(0, -50%);\n}",
+        "javascript": "",
+        "react": "import './CssTooltip.css';\n\nexport default function Tooltip({ text = 'Save changes', position = 'top', children = 'Hover me' }) {\n  return (\n    <button type=\"button\" className=\"dl-tip\" data-tooltip={text} data-position={position}>\n      {children}\n    </button>\n  );\n}\n\n// Usage:\n// <Tooltip text=\"Save changes\" position=\"top\">Save</Tooltip>"
+      }
+    },
+    {
+      "id": "cmp-009",
+      "slug": "data-table",
+      "name": "Sortable Data Table",
+      "description": "A compact table with status badges and click-to-sort column headers.",
+      "category": "Advanced Components",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "table",
+        "data",
+        "sort",
+        "status"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-08",
+      "popularity": 830,
+      "featured": true,
+      "previewType": "wide",
+      "code": {
+        "html": "<table class=\"dl-table\">\n  <caption class=\"sr-only\">Recent invoices</caption>\n  <thead>\n    <tr>\n      <th scope=\"col\"><button type=\"button\" data-key=\"0\" data-type=\"text\">Customer</button></th>\n      <th scope=\"col\"><button type=\"button\" data-key=\"1\" data-type=\"number\">Amount</button></th>\n      <th scope=\"col\"><button type=\"button\" data-key=\"2\" data-type=\"text\">Status</button></th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr><td>Northwind</td><td data-value=\"2400\">$2,400</td><td><span class=\"dl-pill is-paid\">Paid</span></td></tr>\n    <tr><td>Globex</td><td data-value=\"980\">$980</td><td><span class=\"dl-pill is-pending\">Pending</span></td></tr>\n    <tr><td>Initech</td><td data-value=\"5200\">$5,200</td><td><span class=\"dl-pill is-paid\">Paid</span></td></tr>\n    <tr><td>Umbrella</td><td data-value=\"310\">$310</td><td><span class=\"dl-pill is-overdue\">Overdue</span></td></tr>\n  </tbody>\n</table>",
+        "css": ".sr-only {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip: rect(0, 0, 0, 0);\n}\n\n.dl-table {\n  width: 100%;\n  max-width: 560px;\n  border-collapse: separate;\n  border-spacing: 0;\n  border: 1px solid #E5E7EB;\n  border-radius: 14px;\n  overflow: hidden;\n  background: #fff;\n  font-size: 14px;\n}\n\n.dl-table th,\n.dl-table td {\n  padding: 13px 18px;\n  text-align: left;\n  border-bottom: 1px solid #F3F4F6;\n}\n\n.dl-table thead th {\n  background: #F9FAFB;\n  border-bottom: 1px solid #E5E7EB;\n}\n\n.dl-table tbody tr:last-child td {\n  border-bottom: 0;\n}\n\n.dl-table tbody tr:hover {\n  background: #FFF1F2;\n}\n\n.dl-table th button {\n  padding: 0;\n  border: 0;\n  background: none;\n  color: #374151;\n  font-size: 12px;\n  font-weight: 700;\n  letter-spacing: 0.04em;\n  text-transform: uppercase;\n  cursor: pointer;\n}\n\n.dl-table th[aria-sort='ascending'] button::after { content: ' \\2191'; color: #E11D48; }\n.dl-table th[aria-sort='descending'] button::after { content: ' \\2193'; color: #E11D48; }\n\n.dl-pill {\n  padding: 3px 10px;\n  border-radius: 999px;\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.is-paid { background: #F0FDF4; color: #15803D; }\n.is-pending { background: #FFFBEB; color: #B45309; }\n.is-overdue { background: #FFF1F2; color: #BE123C; }",
+        "javascript": "const table = document.querySelector('.dl-table');\nconst tbody = table.querySelector('tbody');\nconst headers = Array.from(table.querySelectorAll('thead th'));\n\nfunction cellValue(row, index, type) {\n  const cell = row.children[index];\n  if (type === 'number') return Number(cell.dataset.value);\n  return cell.textContent.trim().toLowerCase();\n}\n\ntable.querySelector('thead').addEventListener('click', (event) => {\n  const button = event.target.closest('button');\n  if (!button) return;\n\n  const th = button.closest('th');\n  const index = Number(button.dataset.key);\n  const type = button.dataset.type;\n  const direction = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';\n\n  headers.forEach((header) => header.removeAttribute('aria-sort'));\n  th.setAttribute('aria-sort', direction);\n\n  const rows = Array.from(tbody.rows).sort((a, b) => {\n    const x = cellValue(a, index, type);\n    const y = cellValue(b, index, type);\n    const result = x > y ? 1 : x < y ? -1 : 0;\n    return direction === 'ascending' ? result : -result;\n  });\n\n  rows.forEach((row) => tbody.appendChild(row));\n});",
+        "react": "import { useMemo, useState } from 'react';\nimport './DataTable.css';\n\nconst ROWS = [\n  { id: 1, customer: 'Northwind', amount: 2400, status: 'Paid' },\n  { id: 2, customer: 'Globex', amount: 980, status: 'Pending' },\n  { id: 3, customer: 'Initech', amount: 5200, status: 'Paid' },\n  { id: 4, customer: 'Umbrella', amount: 310, status: 'Overdue' },\n];\n\nconst COLUMNS = [\n  { key: 'customer', label: 'Customer' },\n  { key: 'amount', label: 'Amount' },\n  { key: 'status', label: 'Status' },\n];\n\nexport default function DataTable({ rows = ROWS }) {\n  const [sort, setSort] = useState({ key: null, direction: 'ascending' });\n\n  const sorted = useMemo(() => {\n    if (!sort.key) return rows;\n    const factor = sort.direction === 'ascending' ? 1 : -1;\n    return [...rows].sort((a, b) => (a[sort.key] > b[sort.key] ? 1 : a[sort.key] < b[sort.key] ? -1 : 0) * factor);\n  }, [rows, sort]);\n\n  const toggle = (key) =>\n    setSort((current) => ({\n      key,\n      direction: current.key === key && current.direction === 'ascending' ? 'descending' : 'ascending',\n    }));\n\n  return (\n    <table className=\"dl-table\">\n      <caption className=\"sr-only\">Recent invoices</caption>\n      <thead>\n        <tr>\n          {COLUMNS.map((column) => (\n            <th key={column.key} scope=\"col\" aria-sort={sort.key === column.key ? sort.direction : undefined}>\n              <button type=\"button\" onClick={() => toggle(column.key)}>{column.label}</button>\n            </th>\n          ))}\n        </tr>\n      </thead>\n      <tbody>\n        {sorted.map((row) => (\n          <tr key={row.id}>\n            <td>{row.customer}</td>\n            <td>{'$' + row.amount.toLocaleString()}</td>\n            <td><span className={'dl-pill is-' + row.status.toLowerCase()}>{row.status}</span></td>\n          </tr>\n        ))}\n      </tbody>\n    </table>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-008",
+      "slug": "dropdown-menu",
+      "name": "Dropdown Menu",
+      "description": "A click-to-open action menu that closes on outside click or Escape.",
+      "category": "Advanced Components",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "dropdown",
+        "menu",
+        "actions",
+        "popover"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-11-11",
+      "popularity": 720,
+      "featured": false,
+      "previewType": "overlay",
+      "code": {
+        "html": "<div class=\"dl-dd\">\n  <button class=\"dl-dd__trigger\" type=\"button\" aria-haspopup=\"true\" aria-expanded=\"false\">\n    Options <span aria-hidden=\"true\">&#9662;</span>\n  </button>\n  <ul class=\"dl-dd__menu\" role=\"menu\" hidden>\n    <li role=\"none\"><button role=\"menuitem\" type=\"button\">Edit</button></li>\n    <li role=\"none\"><button role=\"menuitem\" type=\"button\">Duplicate</button></li>\n    <li role=\"none\"><button role=\"menuitem\" type=\"button\">Archive</button></li>\n    <li role=\"none\"><button role=\"menuitem\" type=\"button\" class=\"is-danger\">Delete</button></li>\n  </ul>\n</div>",
+        "css": ".dl-dd {\n  position: relative;\n  display: inline-block;\n}\n\n.dl-dd__trigger {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  padding: 10px 16px;\n  border: 1px solid #D1D5DB;\n  border-radius: 10px;\n  background: #fff;\n  font-weight: 600;\n  cursor: pointer;\n}\n\n.dl-dd__trigger:hover {\n  background: #F3F4F6;\n}\n\n.dl-dd__menu {\n  position: absolute;\n  top: calc(100% + 8px);\n  left: 0;\n  z-index: 10;\n  min-width: 190px;\n  margin: 0;\n  padding: 6px;\n  list-style: none;\n  border: 1px solid #E5E7EB;\n  border-radius: 12px;\n  background: #fff;\n  box-shadow: 0 12px 28px rgba(17, 24, 39, 0.12);\n}\n\n.dl-dd__menu[hidden] {\n  display: none;\n}\n\n.dl-dd__menu button {\n  width: 100%;\n  padding: 9px 12px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  text-align: left;\n  font-size: 14px;\n  cursor: pointer;\n}\n\n.dl-dd__menu button:hover,\n.dl-dd__menu button:focus-visible {\n  background: #FFF1F2;\n  color: #BE123C;\n  outline: none;\n}\n\n.dl-dd__menu .is-danger {\n  color: #BE123C;\n}",
+        "javascript": "const root = document.querySelector('.dl-dd');\nconst trigger = root.querySelector('.dl-dd__trigger');\nconst menu = root.querySelector('.dl-dd__menu');\n\nfunction setOpen(open) {\n  menu.hidden = !open;\n  trigger.setAttribute('aria-expanded', String(open));\n  if (open) menu.querySelector('button').focus();\n}\n\ntrigger.addEventListener('click', () => {\n  setOpen(menu.hidden);\n});\n\nmenu.addEventListener('click', (event) => {\n  const item = event.target.closest('button');\n  if (!item) return;\n  trigger.firstChild.textContent = item.textContent + ' ';\n  setOpen(false);\n  trigger.focus();\n});\n\ndocument.addEventListener('click', (event) => {\n  if (!root.contains(event.target)) setOpen(false);\n});\n\ndocument.addEventListener('keydown', (event) => {\n  if (event.key === 'Escape' && !menu.hidden) {\n    setOpen(false);\n    trigger.focus();\n  }\n});",
+        "react": "import { useEffect, useRef, useState } from 'react';\nimport './DropdownMenu.css';\n\nexport default function DropdownMenu({ label = 'Options', items = ['Edit', 'Duplicate', 'Archive', 'Delete'], onSelect }) {\n  const [open, setOpen] = useState(false);\n  const rootRef = useRef(null);\n  const triggerRef = useRef(null);\n\n  useEffect(() => {\n    if (!open) return undefined;\n    const onClick = (event) => {\n      if (!rootRef.current.contains(event.target)) setOpen(false);\n    };\n    const onKey = (event) => {\n      if (event.key === 'Escape') {\n        setOpen(false);\n        triggerRef.current.focus();\n      }\n    };\n    document.addEventListener('click', onClick);\n    document.addEventListener('keydown', onKey);\n    return () => {\n      document.removeEventListener('click', onClick);\n      document.removeEventListener('keydown', onKey);\n    };\n  }, [open]);\n\n  return (\n    <div className=\"dl-dd\" ref={rootRef}>\n      <button\n        ref={triggerRef}\n        type=\"button\"\n        className=\"dl-dd__trigger\"\n        aria-haspopup=\"true\"\n        aria-expanded={open}\n        onClick={() => setOpen((value) => !value)}\n      >\n        {label} <span aria-hidden=\"true\">&#9662;</span>\n      </button>\n      {open && (\n        <ul className=\"dl-dd__menu\" role=\"menu\">\n          {items.map((item) => (\n            <li key={item} role=\"none\">\n              <button\n                type=\"button\"\n                role=\"menuitem\"\n                onClick={() => {\n                  onSelect?.(item);\n                  setOpen(false);\n                  triggerRef.current.focus();\n                }}\n              >\n                {item}\n              </button>\n            </li>\n          ))}\n        </ul>\n      )}\n    </div>\n  );\n}\n\n// Usage:\n// <DropdownMenu items={['Edit', 'Duplicate', 'Archive', 'Delete']} onSelect={console.log} />"
+      }
+    },
+    {
+      "id": "cmp-021",
+      "slug": "floating-label-input",
+      "name": "Floating Label Input",
+      "description": "A text field whose label floats above the value, with validation feedback on blur.",
+      "category": "Forms",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "form",
+        "input",
+        "label",
+        "validation"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-07",
+      "popularity": 600,
+      "featured": false,
+      "previewType": "card",
+      "code": {
+        "html": "<div class=\"dl-float\">\n  <input class=\"dl-float__input\" id=\"dl-float-email\" type=\"email\" placeholder=\" \" autocomplete=\"email\" aria-describedby=\"dl-float-msg\">\n  <label class=\"dl-float__label\" for=\"dl-float-email\">Email address</label>\n  <p class=\"dl-float__msg\" id=\"dl-float-msg\">We'll never share your email.</p>\n</div>",
+        "css": ".dl-float {\n  position: relative;\n  width: 320px;\n}\n\n.dl-float__input {\n  width: 100%;\n  height: 56px;\n  padding: 22px 16px 6px;\n  border: 1px solid #D1D5DB;\n  border-radius: 12px;\n  background: #fff;\n  color: #111827;\n  font-size: 16px;\n  transition: border-color 160ms ease, box-shadow 160ms ease;\n}\n\n.dl-float__input:focus {\n  outline: none;\n  border-color: #E11D48;\n  box-shadow: 0 0 0 4px #FECDD3;\n}\n\n.dl-float__label {\n  position: absolute;\n  top: 17px;\n  left: 17px;\n  color: #6B7280;\n  font-size: 16px;\n  pointer-events: none;\n  transform-origin: left top;\n  transition: transform 160ms ease, color 160ms ease;\n}\n\n.dl-float__input:focus + .dl-float__label,\n.dl-float__input:not(:placeholder-shown) + .dl-float__label {\n  transform: translateY(-11px) scale(0.78);\n}\n\n.dl-float__input:focus + .dl-float__label {\n  color: #BE123C;\n}\n\n.dl-float__input[aria-invalid='true'] {\n  border-color: #BE123C;\n}\n\n.dl-float__msg {\n  margin: 8px 4px 0;\n  color: #4B5563;\n  font-size: 13px;\n}\n\n.dl-float__input[aria-invalid='true'] ~ .dl-float__msg {\n  color: #BE123C;\n}\n\n.dl-float__input[data-valid='true'] ~ .dl-float__msg {\n  color: #15803D;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-float__label { transition: none; }\n}",
+        "javascript": "const input = document.querySelector('.dl-float__input');\nconst message = document.querySelector('.dl-float__msg');\nconst HINT = \"We'll never share your email.\";\n\nfunction validate() {\n  const value = input.value.trim();\n  const valid = /^[^ @]+@[^ @]+[.][^ @]{2,}$/.test(value);\n\n  if (!value) {\n    input.removeAttribute('aria-invalid');\n    input.removeAttribute('data-valid');\n    message.textContent = HINT;\n    return;\n  }\n\n  input.setAttribute('aria-invalid', String(!valid));\n  input.dataset.valid = String(valid);\n  message.textContent = valid ? 'Looks good ✓' : 'Enter a valid email address.';\n}\n\ninput.addEventListener('blur', validate);\ninput.addEventListener('input', () => {\n  if (input.getAttribute('aria-invalid') === 'true') validate();\n});",
+        "react": "import { useId, useState } from 'react';\nimport './FloatingLabelInput.css';\n\nconst HINT = \"We'll never share your email.\";\nconst EMAIL = /^[^ @]+@[^ @]+[.][^ @]{2,}$/;\n\nexport default function FloatingLabelInput({ label = 'Email address', type = 'email' }) {\n  const id = useId();\n  const [value, setValue] = useState('');\n  const [touched, setTouched] = useState(false);\n\n  const trimmed = value.trim();\n  const valid = EMAIL.test(trimmed);\n  const showState = touched && trimmed !== '';\n\n  let message = HINT;\n  if (showState) message = valid ? 'Looks good ✓' : 'Enter a valid email address.';\n\n  return (\n    <div className=\"dl-float\">\n      <input\n        id={id}\n        className=\"dl-float__input\"\n        type={type}\n        placeholder=\" \"\n        autoComplete=\"email\"\n        value={value}\n        aria-invalid={showState ? !valid : undefined}\n        data-valid={showState ? String(valid) : undefined}\n        aria-describedby={id + '-msg'}\n        onChange={(event) => setValue(event.target.value)}\n        onBlur={() => setTouched(true)}\n      />\n      <label className=\"dl-float__label\" htmlFor={id}>{label}</label>\n      <p className=\"dl-float__msg\" id={id + '-msg'}>{message}</p>\n    </div>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-012",
+      "slug": "grid-background",
+      "name": "Fading Grid Background",
+      "description": "A subtle line grid that fades toward the edges, built with CSS only.",
+      "category": "Background Effects",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "React"
+      ],
+      "tags": [
+        "background",
+        "grid",
+        "pattern",
+        "hero"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-10",
+      "popularity": 560,
+      "featured": true,
+      "previewType": "full",
+      "code": {
+        "html": "<section class=\"dl-grid\">\n  <div class=\"dl-grid__content\">\n    <h3>Ship interfaces faster</h3>\n    <p>A quiet background that keeps focus on your content.</p>\n  </div>\n</section>",
+        "css": ".dl-grid {\n  --dl-grid-size: 36px;\n  --dl-grid-line: rgba(225, 29, 72, 0.14);\n  position: relative;\n  display: grid;\n  place-items: center;\n  width: 100%;\n  max-width: 640px;\n  height: 320px;\n  overflow: hidden;\n  border: 1px solid #E5E7EB;\n  border-radius: 18px;\n  background: #fff;\n}\n\n.dl-grid::before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  background-image:\n    linear-gradient(var(--dl-grid-line) 1px, transparent 1px),\n    linear-gradient(90deg, var(--dl-grid-line) 1px, transparent 1px);\n  background-size: var(--dl-grid-size) var(--dl-grid-size);\n  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%);\n  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, #000 30%, transparent 100%);\n}\n\n.dl-grid__content {\n  position: relative;\n  padding: 0 24px;\n  text-align: center;\n}\n\n.dl-grid__content h3 {\n  margin: 0 0 8px;\n  font-size: 28px;\n  letter-spacing: -0.02em;\n}\n\n.dl-grid__content p {\n  margin: 0;\n  color: #4B5563;\n}",
+        "javascript": "",
+        "react": "import './GridBackground.css';\n\nexport default function GridBackground({\n  title = 'Ship interfaces faster',\n  children = 'A quiet background that keeps focus on your content.',\n}) {\n  return (\n    <section className=\"dl-grid\">\n      <div className=\"dl-grid__content\">\n        <h3>{title}</h3>\n        <p>{children}</p>\n      </div>\n    </section>\n  );\n}\n\n// Usage:\n// <GridBackground title=\"Ship interfaces faster\">A quiet background that keeps focus on content.</GridBackground>"
+      }
+    },
+    {
+      "id": "cmp-016",
+      "slug": "loading-button",
+      "name": "Loading Button",
+      "description": "A button that shows a spinner and a busy state while an async action runs, then confirms success.",
+      "category": "Buttons",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "button",
+        "loading",
+        "async",
+        "feedback"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-11-30",
+      "popularity": 620,
+      "featured": false,
+      "previewType": "inline",
+      "code": {
+        "html": "<button class=\"dl-lbtn\" type=\"button\">\n  <span class=\"dl-lbtn__spinner\" aria-hidden=\"true\"></span>\n  <span class=\"dl-lbtn__label\">Save changes</span>\n</button>\n<p class=\"dl-lbtn__status\" role=\"status\"></p>",
+        "css": ".dl-lbtn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 10px;\n  min-width: 170px;\n  padding: 12px 24px;\n  border: 0;\n  border-radius: 10px;\n  background: #E11D48;\n  color: #fff;\n  font-size: 15px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: background 160ms ease, transform 160ms ease;\n}\n\n.dl-lbtn:hover:not(:disabled) {\n  background: #BE123C;\n}\n\n.dl-lbtn:active:not(:disabled) {\n  transform: translateY(1px);\n}\n\n.dl-lbtn:focus-visible {\n  outline: 3px solid #FECDD3;\n  outline-offset: 2px;\n}\n\n.dl-lbtn:disabled {\n  cursor: progress;\n  opacity: 0.85;\n}\n\n.dl-lbtn.is-done {\n  background: #15803D;\n}\n\n.dl-lbtn__spinner {\n  display: none;\n  width: 16px;\n  height: 16px;\n  border: 2px solid rgba(255, 255, 255, 0.4);\n  border-top-color: #fff;\n  border-radius: 50%;\n  animation: dl-lbtn-spin 700ms linear infinite;\n}\n\n.dl-lbtn.is-loading .dl-lbtn__spinner {\n  display: block;\n}\n\n.dl-lbtn__status {\n  margin: 12px 0 0;\n  min-height: 20px;\n  color: #4B5563;\n  font-size: 13px;\n  text-align: center;\n}\n\n@keyframes dl-lbtn-spin {\n  to { transform: rotate(360deg); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-lbtn__spinner { animation-duration: 2s; }\n}",
+        "javascript": "const button = document.querySelector('.dl-lbtn');\nconst label = button.querySelector('.dl-lbtn__label');\nconst status = document.querySelector('.dl-lbtn__status');\n\nfunction setState(state) {\n  button.classList.toggle('is-loading', state === 'loading');\n  button.classList.toggle('is-done', state === 'done');\n  button.disabled = state === 'loading';\n  button.setAttribute('aria-busy', String(state === 'loading'));\n\n  const text = { idle: 'Save changes', loading: 'Saving…', done: 'Saved' }[state];\n  label.textContent = text;\n  status.textContent = state === 'idle' ? '' : text;\n}\n\nbutton.addEventListener('click', () => {\n  setState('loading');\n  setTimeout(() => {\n    setState('done');\n    setTimeout(() => setState('idle'), 1400);\n  }, 1500);\n});",
+        "react": "import { useEffect, useState } from 'react';\nimport './LoadingButton.css';\n\nconst LABELS = { idle: 'Save changes', loading: 'Saving…', done: 'Saved' };\n\nexport default function LoadingButton({ onClick, duration = 1500 }) {\n  const [state, setState] = useState('idle');\n\n  useEffect(() => {\n    if (state === 'loading') {\n      const timer = setTimeout(() => setState('done'), duration);\n      return () => clearTimeout(timer);\n    }\n    if (state === 'done') {\n      const timer = setTimeout(() => setState('idle'), 1400);\n      return () => clearTimeout(timer);\n    }\n    return undefined;\n  }, [state, duration]);\n\n  const handleClick = () => {\n    onClick?.();\n    setState('loading');\n  };\n\n  return (\n    <>\n      <button\n        type=\"button\"\n        className={'dl-lbtn' + (state === 'loading' ? ' is-loading' : '') + (state === 'done' ? ' is-done' : '')}\n        disabled={state === 'loading'}\n        aria-busy={state === 'loading'}\n        onClick={handleClick}\n      >\n        <span className=\"dl-lbtn__spinner\" aria-hidden=\"true\" />\n        <span className=\"dl-lbtn__label\">{LABELS[state]}</span>\n      </button>\n      <p className=\"dl-lbtn__status\" role=\"status\">{state === 'idle' ? '' : LABELS[state]}</p>\n    </>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-004",
+      "slug": "login-form",
+      "name": "Login Form",
+      "description": "Sign-in form with inline validation, error messages and a success state.",
+      "category": "Forms",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "form",
+        "login",
+        "validation",
+        "auth"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-11-24",
+      "popularity": 960,
+      "featured": true,
+      "previewType": "card",
+      "code": {
+        "html": "<form class=\"dl-form\" novalidate>\n  <h3 class=\"dl-form__title\">Welcome back</h3>\n\n  <label class=\"dl-form__field\">\n    <span>Email</span>\n    <input type=\"email\" name=\"email\" placeholder=\"you@company.com\" autocomplete=\"email\" aria-describedby=\"email-error\">\n    <small id=\"email-error\" class=\"dl-form__error\"></small>\n  </label>\n\n  <label class=\"dl-form__field\">\n    <span>Password</span>\n    <input type=\"password\" name=\"password\" placeholder=\"At least 8 characters\" autocomplete=\"current-password\" aria-describedby=\"password-error\">\n    <small id=\"password-error\" class=\"dl-form__error\"></small>\n  </label>\n\n  <button class=\"dl-form__submit\" type=\"submit\">Sign in</button>\n  <p class=\"dl-form__success\" role=\"status\"></p>\n</form>",
+        "css": ".dl-form {\n  width: 340px;\n  display: grid;\n  gap: 10px;\n  padding: 24px;\n  border: 1px solid #E5E7EB;\n  border-radius: 16px;\n  background: #fff;\n  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.06);\n}\n\n.dl-form__title {\n  margin: 0;\n  font-size: 22px;\n}\n\n.dl-form__field {\n  display: grid;\n  gap: 6px;\n  font-size: 14px;\n  font-weight: 600;\n  color: #374151;\n}\n\n.dl-form__field input {\n  height: 44px;\n  padding: 0 14px;\n  border: 1px solid #D1D5DB;\n  border-radius: 10px;\n  background: #F9FAFB;\n  font-size: 15px;\n  transition: border-color 160ms ease, box-shadow 160ms ease;\n}\n\n.dl-form__field input:focus {\n  outline: none;\n  border-color: #E11D48;\n  box-shadow: 0 0 0 4px #FECDD3;\n  background: #fff;\n}\n\n.dl-form__field input[aria-invalid='true'] {\n  border-color: #BE123C;\n}\n\n.dl-form__error {\n  min-height: 14px;\n  font-size: 12px;\n  color: #BE123C;\n  font-weight: 500;\n}\n\n.dl-form__submit {\n  height: 46px;\n  border: 0;\n  border-radius: 10px;\n  background: #E11D48;\n  color: #fff;\n  font-weight: 600;\n  cursor: pointer;\n  transition: background 160ms ease;\n}\n\n.dl-form__submit:hover {\n  background: #BE123C;\n}\n\n.dl-form__success {\n  margin: 0;\n  min-height: 20px;\n  color: #15803D;\n  font-size: 14px;\n  font-weight: 600;\n  text-align: center;\n}",
+        "javascript": "const form = document.querySelector('.dl-form');\nconst success = form.querySelector('.dl-form__success');\n\nfunction validateEmail(value) {\n  if (!value) return 'Email is required.';\n  if (!/^[^ @]+@[^ @]+[.][^ @]{2,}$/.test(value)) return 'Enter a valid email address.';\n  return '';\n}\n\nfunction validatePassword(value) {\n  if (!value) return 'Password is required.';\n  if (value.length < 8) return 'Use at least 8 characters.';\n  return '';\n}\n\nconst rules = { email: validateEmail, password: validatePassword };\n\nfunction check(input) {\n  const message = rules[input.name](input.value.trim());\n  const error = form.querySelector('#' + input.name + '-error');\n  error.textContent = message;\n  input.setAttribute('aria-invalid', String(Boolean(message)));\n  return !message;\n}\n\nform.addEventListener('input', (event) => {\n  success.textContent = '';\n  if (event.target.getAttribute('aria-invalid') === 'true') check(event.target);\n});\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  const inputs = Array.from(form.querySelectorAll('input'));\n  const valid = inputs.map(check).every(Boolean);\n  if (valid) {\n    success.textContent = 'Signed in successfully ✓';\n    form.reset();\n  } else {\n    inputs.find((input) => input.getAttribute('aria-invalid') === 'true').focus();\n  }\n});",
+        "react": "import { useState } from 'react';\nimport './LoginForm.css';\n\nfunction validate({ email, password }) {\n  const errors = {};\n  if (!email) errors.email = 'Email is required.';\n  else if (!/^[^ @]+@[^ @]+[.][^ @]{2,}$/.test(email)) errors.email = 'Enter a valid email address.';\n  if (!password) errors.password = 'Password is required.';\n  else if (password.length < 8) errors.password = 'Use at least 8 characters.';\n  return errors;\n}\n\nexport default function LoginForm({ onSubmit }) {\n  const [values, setValues] = useState({ email: '', password: '' });\n  const [errors, setErrors] = useState({});\n  const [done, setDone] = useState(false);\n\n  const handleChange = (event) => {\n    const { name, value } = event.target;\n    setDone(false);\n    setValues((current) => ({ ...current, [name]: value }));\n    if (errors[name]) setErrors((current) => ({ ...current, [name]: undefined }));\n  };\n\n  const handleSubmit = (event) => {\n    event.preventDefault();\n    const found = validate(values);\n    setErrors(found);\n    if (Object.keys(found).length === 0) {\n      onSubmit?.(values);\n      setDone(true);\n      setValues({ email: '', password: '' });\n    }\n  };\n\n  return (\n    <form className=\"dl-form\" onSubmit={handleSubmit} noValidate>\n      <h3 className=\"dl-form__title\">Welcome back</h3>\n\n      <label className=\"dl-form__field\">\n        <span>Email</span>\n        <input\n          type=\"email\"\n          name=\"email\"\n          value={values.email}\n          onChange={handleChange}\n          placeholder=\"you@company.com\"\n          autoComplete=\"email\"\n          aria-invalid={Boolean(errors.email)}\n          aria-describedby=\"email-error\"\n        />\n        <small id=\"email-error\" className=\"dl-form__error\">{errors.email}</small>\n      </label>\n\n      <label className=\"dl-form__field\">\n        <span>Password</span>\n        <input\n          type=\"password\"\n          name=\"password\"\n          value={values.password}\n          onChange={handleChange}\n          placeholder=\"At least 8 characters\"\n          autoComplete=\"current-password\"\n          aria-invalid={Boolean(errors.password)}\n          aria-describedby=\"password-error\"\n        />\n        <small id=\"password-error\" className=\"dl-form__error\">{errors.password}</small>\n      </label>\n\n      <button className=\"dl-form__submit\" type=\"submit\">Sign in</button>\n      <p className=\"dl-form__success\" role=\"status\">{done ? 'Signed in successfully ✓' : ''}</p>\n    </form>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-024",
+      "slug": "popover",
+      "name": "Click Popover",
+      "description": "A click-to-open popover card with arrow, outside-click dismissal and Escape support.",
+      "category": "Tooltips",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "popover",
+        "tooltip",
+        "card",
+        "overlay"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-04",
+      "popularity": 470,
+      "featured": false,
+      "previewType": "overlay",
+      "code": {
+        "html": "<div class=\"dl-pop\">\n  <button class=\"dl-pop__trigger\" type=\"button\" aria-expanded=\"false\" aria-controls=\"dl-pop-panel\">\n    What is a workspace?\n  </button>\n  <div class=\"dl-pop__panel\" id=\"dl-pop-panel\" role=\"region\" aria-label=\"Workspace help\" hidden>\n    <h4>Workspaces</h4>\n    <p>A workspace groups your projects, members and billing in one place.</p>\n    <a href=\"#\">Learn more</a>\n  </div>\n</div>",
+        "css": ".dl-pop {\n  position: relative;\n  display: inline-block;\n}\n\n.dl-pop__trigger {\n  padding: 10px 18px;\n  border: 1px solid #D1D5DB;\n  border-radius: 10px;\n  background: #fff;\n  font-weight: 600;\n  cursor: pointer;\n  transition: background 160ms ease, border-color 160ms ease;\n}\n\n.dl-pop__trigger:hover { background: #F3F4F6; }\n.dl-pop__trigger[aria-expanded='true'] { border-color: #E11D48; color: #BE123C; }\n.dl-pop__trigger:focus-visible,\n.dl-pop__panel a:focus-visible { outline: 3px solid #FECDD3; outline-offset: 2px; }\n\n.dl-pop__panel {\n  position: absolute;\n  top: calc(100% + 12px);\n  left: 50%;\n  z-index: 5;\n  width: 260px;\n  padding: 16px 18px;\n  border: 1px solid #E5E7EB;\n  border-radius: 14px;\n  background: #fff;\n  box-shadow: 0 14px 34px rgba(17, 24, 39, 0.14);\n  transform: translateX(-50%);\n  animation: dl-pop-in 160ms ease;\n}\n\n.dl-pop__panel[hidden] { display: none; }\n\n.dl-pop__panel::before {\n  content: '';\n  position: absolute;\n  top: -7px;\n  left: 50%;\n  width: 12px;\n  height: 12px;\n  border-top: 1px solid #E5E7EB;\n  border-left: 1px solid #E5E7EB;\n  background: #fff;\n  transform: translateX(-50%) rotate(45deg);\n}\n\n.dl-pop__panel h4 { margin: 0 0 6px; font-size: 15px; }\n.dl-pop__panel p { margin: 0 0 10px; color: #4B5563; font-size: 14px; }\n.dl-pop__panel a { color: #BE123C; font-size: 14px; font-weight: 600; }\n\n@keyframes dl-pop-in {\n  from { opacity: 0; transform: translateX(-50%) translateY(-4px); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-pop__panel { animation: none; }\n}",
+        "javascript": "const root = document.querySelector('.dl-pop');\nconst trigger = root.querySelector('.dl-pop__trigger');\nconst panel = root.querySelector('.dl-pop__panel');\n\nfunction setOpen(open) {\n  panel.hidden = !open;\n  trigger.setAttribute('aria-expanded', String(open));\n}\n\ntrigger.addEventListener('click', () => setOpen(panel.hidden));\n\ndocument.addEventListener('click', (event) => {\n  if (!root.contains(event.target)) setOpen(false);\n});\n\ndocument.addEventListener('keydown', (event) => {\n  if (event.key === 'Escape' && !panel.hidden) {\n    setOpen(false);\n    trigger.focus();\n  }\n});",
+        "react": "import { useEffect, useId, useRef, useState } from 'react';\nimport './Popover.css';\n\nexport default function Popover({ label = 'What is a workspace?', title = 'Workspaces', children }) {\n  const [open, setOpen] = useState(false);\n  const rootRef = useRef(null);\n  const triggerRef = useRef(null);\n  const panelId = useId();\n\n  useEffect(() => {\n    if (!open) return undefined;\n\n    const onClick = (event) => {\n      if (!rootRef.current.contains(event.target)) setOpen(false);\n    };\n    const onKeyDown = (event) => {\n      if (event.key === 'Escape') {\n        setOpen(false);\n        triggerRef.current.focus();\n      }\n    };\n\n    document.addEventListener('click', onClick);\n    document.addEventListener('keydown', onKeyDown);\n    return () => {\n      document.removeEventListener('click', onClick);\n      document.removeEventListener('keydown', onKeyDown);\n    };\n  }, [open]);\n\n  return (\n    <div className=\"dl-pop\" ref={rootRef}>\n      <button\n        ref={triggerRef}\n        type=\"button\"\n        className=\"dl-pop__trigger\"\n        aria-expanded={open}\n        aria-controls={panelId}\n        onClick={() => setOpen((value) => !value)}\n      >\n        {label}\n      </button>\n      <div className=\"dl-pop__panel\" id={panelId} role=\"region\" aria-label={title + ' help'} hidden={!open}>\n        <h4>{title}</h4>\n        <p>{children ?? 'A workspace groups your projects, members and billing in one place.'}</p>\n        <a href=\"#\">Learn more</a>\n      </div>\n    </div>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-002",
+      "slug": "pricing-card",
+      "name": "Pricing Card",
+      "description": "A clean plan card with price, feature list and a call to action.",
+      "category": "Cards",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "card",
+        "pricing",
+        "plan",
+        "saas"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-11-18",
+      "popularity": 880,
+      "featured": true,
+      "previewType": "card",
+      "code": {
+        "html": "<article class=\"dl-card\">\n  <span class=\"dl-card__tag\">Pro</span>\n  <h3 class=\"dl-card__price\">$24<span>/month</span></h3>\n  <p class=\"dl-card__text\">Everything you need to ship production UI.</p>\n  <ul class=\"dl-card__list\">\n    <li>Unlimited projects</li>\n    <li>Team sharing</li>\n    <li>Priority support</li>\n  </ul>\n  <button class=\"dl-card__btn\" type=\"button\">Choose plan</button>\n</article>",
+        "css": ".dl-card {\n  --dl-accent: #E11D48;\n  width: 300px;\n  padding: 28px;\n  border: 1px solid #E5E7EB;\n  border-radius: 16px;\n  background: #fff;\n  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.06);\n  transition: transform 200ms ease, box-shadow 200ms ease;\n}\n\n.dl-card:hover {\n  transform: translateY(-3px);\n  box-shadow: 0 16px 36px rgba(17, 24, 39, 0.1);\n}\n\n.dl-card__tag {\n  display: inline-block;\n  padding: 2px 10px;\n  border-radius: 999px;\n  background: #FFF1F2;\n  color: var(--dl-accent);\n  font-size: 12px;\n  font-weight: 700;\n}\n\n.dl-card__price {\n  margin: 14px 0 6px;\n  font-size: 40px;\n  letter-spacing: -0.02em;\n}\n\n.dl-card__price span {\n  font-size: 15px;\n  font-weight: 500;\n  color: #6B7280;\n}\n\n.dl-card__text {\n  margin: 0 0 18px;\n  color: #4B5563;\n  font-size: 14px;\n}\n\n.dl-card__list {\n  margin: 0 0 24px;\n  padding: 0;\n  list-style: none;\n  display: grid;\n  gap: 10px;\n  font-size: 14px;\n  color: #374151;\n}\n\n.dl-card__list li::before {\n  content: '\\2713';\n  margin-right: 10px;\n  color: var(--dl-accent);\n  font-weight: 700;\n}\n\n.dl-card__btn {\n  width: 100%;\n  padding: 12px;\n  border: 0;\n  border-radius: 10px;\n  background: var(--dl-accent);\n  color: #fff;\n  font-weight: 600;\n  cursor: pointer;\n  transition: background 160ms ease;\n}\n\n.dl-card__btn:hover {\n  background: #BE123C;\n}",
+        "javascript": "document.querySelector('.dl-card__btn').addEventListener('click', (event) => {\n  event.currentTarget.textContent = 'Selected ✓';\n});",
+        "react": "import './PricingCard.css';\n\nexport default function PricingCard({ plan = 'Pro', price = 24, features = ['Unlimited projects', 'Team sharing', 'Priority support'], onSelect }) {\n  return (\n    <article className=\"dl-card\">\n      <span className=\"dl-card__tag\">{plan}</span>\n      <h3 className=\"dl-card__price\">\n        ${price}\n        <span>/month</span>\n      </h3>\n      <p className=\"dl-card__text\">Everything you need to ship production UI.</p>\n      <ul className=\"dl-card__list\">\n        {features.map((feature) => (\n          <li key={feature}>{feature}</li>\n        ))}\n      </ul>\n      <button type=\"button\" className=\"dl-card__btn\" onClick={() => onSelect?.(plan)}>\n        Choose plan\n      </button>\n    </article>\n  );\n}\n\n// Usage:\n// <PricingCard plan=\"Pro\" price={24} features={['Unlimited projects', 'Team sharing']} />"
+      }
+    },
+    {
+      "id": "cmp-001",
+      "slug": "primary-button",
+      "name": "Primary Button",
+      "description": "A reusable primary action button with hover, focus and pressed states.",
+      "category": "Buttons",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "button",
+        "primary",
+        "cta",
+        "action"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-11-02",
+      "popularity": 940,
+      "featured": true,
+      "previewType": "inline",
+      "code": {
+        "html": "<button class=\"dl-btn\" type=\"button\">Get started</button>",
+        "css": ".dl-btn {\n  --dl-btn-bg: #E11D48;\n  --dl-btn-bg-hover: #BE123C;\n  --dl-btn-color: #FFFFFF;\n  --dl-btn-radius: 10px;\n  --dl-btn-padding: 14px 28px;\n\n  padding: var(--dl-btn-padding);\n  border: 0;\n  border-radius: var(--dl-btn-radius);\n  background: var(--dl-btn-bg);\n  color: var(--dl-btn-color);\n  font-size: 16px;\n  font-weight: 600;\n  cursor: pointer;\n  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.15);\n  transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;\n}\n\n.dl-btn:hover {\n  background: var(--dl-btn-bg-hover);\n  box-shadow: 0 6px 16px rgba(225, 29, 72, 0.3);\n}\n\n.dl-btn:active {\n  transform: translateY(1px);\n}\n\n.dl-btn:focus-visible {\n  outline: 3px solid #FECDD3;\n  outline-offset: 2px;\n}",
+        "javascript": "const button = document.querySelector('.dl-btn');\n\nbutton.addEventListener('click', () => {\n  button.textContent = 'Done!';\n  setTimeout(() => {\n    button.textContent = 'Get started';\n  }, 1200);\n});",
+        "react": "import './PrimaryButton.css';\n\nexport default function PrimaryButton({ children = 'Get started', onClick, ...props }) {\n  return (\n    <button type=\"button\" className=\"dl-btn\" onClick={onClick} {...props}>\n      {children}\n    </button>\n  );\n}\n\n// Usage:\n// <PrimaryButton onClick={() => console.log('clicked')}>Get started</PrimaryButton>"
+      }
+    },
+    {
+      "id": "cmp-018",
+      "slug": "profile-card",
+      "name": "Profile Card",
+      "description": "A compact team-member card with avatar initials, role, stats and a follow toggle.",
+      "category": "Cards",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "card",
+        "profile",
+        "avatar",
+        "team"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-01",
+      "popularity": 720,
+      "featured": false,
+      "previewType": "card",
+      "code": {
+        "html": "<article class=\"dl-profile\">\n  <div class=\"dl-profile__avatar\" aria-hidden=\"true\">AM</div>\n  <h3 class=\"dl-profile__name\">Ava Morgan</h3>\n  <p class=\"dl-profile__role\">Senior Product Designer</p>\n  <dl class=\"dl-profile__stats\">\n    <div><dt>Projects</dt><dd>48</dd></div>\n    <div><dt>Followers</dt><dd id=\"dl-followers\">1,204</dd></div>\n    <div><dt>Reviews</dt><dd>96</dd></div>\n  </dl>\n  <button class=\"dl-profile__follow\" type=\"button\" aria-pressed=\"false\">Follow</button>\n</article>",
+        "css": ".dl-profile {\n  width: 290px;\n  padding: 28px 24px 24px;\n  border: 1px solid #E5E7EB;\n  border-radius: 18px;\n  background: #fff;\n  text-align: center;\n  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.06);\n}\n\n.dl-profile__avatar {\n  display: grid;\n  place-items: center;\n  width: 72px;\n  height: 72px;\n  margin: 0 auto 14px;\n  border-radius: 50%;\n  background: #FFE4E6;\n  color: #BE123C;\n  font-size: 24px;\n  font-weight: 800;\n}\n\n.dl-profile__name {\n  margin: 0;\n  font-size: 19px;\n}\n\n.dl-profile__role {\n  margin: 4px 0 20px;\n  color: #4B5563;\n  font-size: 14px;\n}\n\n.dl-profile__stats {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 8px;\n  margin: 0 0 22px;\n  padding: 14px 0;\n  border-block: 1px solid #F3F4F6;\n}\n\n.dl-profile__stats dt {\n  color: #6B7280;\n  font-size: 11px;\n  letter-spacing: 0.04em;\n  text-transform: uppercase;\n}\n\n.dl-profile__stats dd {\n  margin: 2px 0 0;\n  color: #111827;\n  font-size: 18px;\n  font-weight: 700;\n}\n\n.dl-profile__follow {\n  width: 100%;\n  padding: 11px;\n  border: 1px solid #E11D48;\n  border-radius: 10px;\n  background: #E11D48;\n  color: #fff;\n  font-weight: 600;\n  cursor: pointer;\n  transition: background 160ms ease, color 160ms ease;\n}\n\n.dl-profile__follow:hover {\n  background: #BE123C;\n}\n\n.dl-profile__follow[aria-pressed='true'] {\n  background: #fff;\n  color: #BE123C;\n}\n\n.dl-profile__follow:focus-visible {\n  outline: 3px solid #FECDD3;\n  outline-offset: 2px;\n}",
+        "javascript": "const button = document.querySelector('.dl-profile__follow');\nconst followers = document.getElementById('dl-followers');\nconst base = 1204;\n\nbutton.addEventListener('click', () => {\n  const following = button.getAttribute('aria-pressed') !== 'true';\n  button.setAttribute('aria-pressed', String(following));\n  button.textContent = following ? 'Following' : 'Follow';\n  followers.textContent = (following ? base + 1 : base).toLocaleString('en-US');\n});",
+        "react": "import { useState } from 'react';\nimport './ProfileCard.css';\n\nexport default function ProfileCard({\n  name = 'Ava Morgan',\n  role = 'Senior Product Designer',\n  stats = { projects: 48, followers: 1204, reviews: 96 },\n}) {\n  const [following, setFollowing] = useState(false);\n  const initials = name.split(' ').map((part) => part[0]).join('');\n\n  return (\n    <article className=\"dl-profile\">\n      <div className=\"dl-profile__avatar\" aria-hidden=\"true\">{initials}</div>\n      <h3 className=\"dl-profile__name\">{name}</h3>\n      <p className=\"dl-profile__role\">{role}</p>\n      <dl className=\"dl-profile__stats\">\n        <div><dt>Projects</dt><dd>{stats.projects}</dd></div>\n        <div><dt>Followers</dt><dd>{(stats.followers + (following ? 1 : 0)).toLocaleString('en-US')}</dd></div>\n        <div><dt>Reviews</dt><dd>{stats.reviews}</dd></div>\n      </dl>\n      <button\n        type=\"button\"\n        className=\"dl-profile__follow\"\n        aria-pressed={following}\n        onClick={() => setFollowing((value) => !value)}\n      >\n        {following ? 'Following' : 'Follow'}\n      </button>\n    </article>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-029",
+      "slug": "progress-ring",
+      "name": "Progress Ring",
+      "description": "A circular SVG progress indicator with an animated stroke, driven by a range input.",
+      "category": "Dashboards",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "dashboard",
+        "progress",
+        "svg",
+        "chart"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-09",
+      "popularity": 520,
+      "featured": false,
+      "previewType": "inline",
+      "code": {
+        "html": "<figure class=\"dl-ring\">\n  <svg class=\"dl-ring__svg\" viewBox=\"0 0 120 120\" role=\"img\" aria-label=\"Storage used: 72 percent\">\n    <circle class=\"dl-ring__track\" cx=\"60\" cy=\"60\" r=\"52\" />\n    <circle class=\"dl-ring__bar\" cx=\"60\" cy=\"60\" r=\"52\" />\n  </svg>\n  <figcaption class=\"dl-ring__value\"><strong>72%</strong><span>Storage used</span></figcaption>\n  <label class=\"dl-ring__control\">\n    Adjust value\n    <input type=\"range\" min=\"0\" max=\"100\" value=\"72\">\n  </label>\n</figure>",
+        "css": ".dl-ring {\n  position: relative;\n  display: grid;\n  justify-items: center;\n  gap: 14px;\n  margin: 0;\n  width: 200px;\n}\n\n.dl-ring__svg {\n  width: 160px;\n  height: 160px;\n  transform: rotate(-90deg);\n}\n\n.dl-ring__track,\n.dl-ring__bar {\n  fill: none;\n  stroke-width: 10;\n}\n\n.dl-ring__track { stroke: #FFE4E6; }\n\n.dl-ring__bar {\n  stroke: #E11D48;\n  stroke-linecap: round;\n  stroke-dasharray: 326.73;\n  stroke-dashoffset: 326.73;\n  transition: stroke-dashoffset 600ms cubic-bezier(0.2, 0.7, 0.2, 1);\n}\n\n.dl-ring__value {\n  position: absolute;\n  top: 0;\n  left: 0;\n  right: 0;\n  display: grid;\n  place-content: center;\n  height: 160px;\n  text-align: center;\n}\n\n.dl-ring__value strong { color: #111827; font-size: 30px; letter-spacing: -0.02em; }\n.dl-ring__value span { color: #4B5563; font-size: 12px; }\n\n.dl-ring__control {\n  display: grid;\n  gap: 6px;\n  width: 100%;\n  color: #374151;\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.dl-ring__control input { width: 100%; accent-color: #E11D48; }\n.dl-ring__control input:focus-visible { outline: 3px solid #FECDD3; outline-offset: 3px; }\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-ring__bar { transition: none; }\n}",
+        "javascript": "const CIRCUMFERENCE = 2 * Math.PI * 52;\n\nconst svg = document.querySelector('.dl-ring__svg');\nconst bar = document.querySelector('.dl-ring__bar');\nconst value = document.querySelector('.dl-ring__value strong');\nconst input = document.querySelector('.dl-ring__control input');\n\nfunction render(percent) {\n  bar.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - percent / 100));\n  value.textContent = percent + '%';\n  svg.setAttribute('aria-label', 'Storage used: ' + percent + ' percent');\n}\n\ninput.addEventListener('input', () => render(Number(input.value)));\n\n// Start empty, then animate to the initial value.\nrequestAnimationFrame(() => render(Number(input.value)));",
+        "react": "import { useEffect, useState } from 'react';\nimport './ProgressRing.css';\n\nconst RADIUS = 52;\nconst CIRCUMFERENCE = 2 * Math.PI * RADIUS;\n\nexport default function ProgressRing({ initial = 72, label = 'Storage used' }) {\n  const [value, setValue] = useState(initial);\n  const [ready, setReady] = useState(false);\n\n  // Start empty, then animate to the initial value.\n  useEffect(() => {\n    const frame = requestAnimationFrame(() => setReady(true));\n    return () => cancelAnimationFrame(frame);\n  }, []);\n\n  const shown = ready ? value : 0;\n\n  return (\n    <figure className=\"dl-ring\">\n      <svg className=\"dl-ring__svg\" viewBox=\"0 0 120 120\" role=\"img\" aria-label={label + ': ' + value + ' percent'}>\n        <circle className=\"dl-ring__track\" cx=\"60\" cy=\"60\" r={RADIUS} />\n        <circle\n          className=\"dl-ring__bar\"\n          cx=\"60\"\n          cy=\"60\"\n          r={RADIUS}\n          style={{ strokeDashoffset: CIRCUMFERENCE * (1 - shown / 100) }}\n        />\n      </svg>\n      <figcaption className=\"dl-ring__value\">\n        <strong>{value}%</strong>\n        <span>{label}</span>\n      </figcaption>\n      <label className=\"dl-ring__control\">\n        Adjust value\n        <input type=\"range\" min=\"0\" max=\"100\" value={value} onChange={(event) => setValue(Number(event.target.value))} />\n      </label>\n    </figure>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-011",
+      "slug": "pulse-indicator",
+      "name": "Pulse Indicator",
+      "description": "A live status badge with a soft pulsing ring and an entrance fade.",
+      "category": "Animations",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "animation",
+        "pulse",
+        "status",
+        "live"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-10-14",
+      "popularity": 430,
+      "featured": false,
+      "previewType": "inline",
+      "code": {
+        "html": "<div class=\"dl-live\" role=\"status\">\n  <span class=\"dl-live__dot\" aria-hidden=\"true\"></span>\n  <span class=\"dl-live__text\">Live now</span>\n</div>",
+        "css": ".dl-live {\n  --dl-color: #E11D48;\n  --dl-speed: 1.6s;\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n  padding: 10px 18px;\n  border: 1px solid #FECDD3;\n  border-radius: 999px;\n  background: #FFF1F2;\n  color: #BE123C;\n  font-weight: 700;\n  animation: dl-in 500ms ease both;\n}\n\n.dl-live__dot {\n  position: relative;\n  width: 10px;\n  height: 10px;\n  border-radius: 50%;\n  background: var(--dl-color);\n}\n\n.dl-live__dot::after {\n  content: '';\n  position: absolute;\n  inset: 0;\n  border-radius: 50%;\n  background: var(--dl-color);\n  animation: dl-pulse var(--dl-speed) ease-out infinite;\n}\n\n@keyframes dl-pulse {\n  0% { transform: scale(1); opacity: 0.7; }\n  100% { transform: scale(3.2); opacity: 0; }\n}\n\n@keyframes dl-in {\n  from { opacity: 0; transform: translateY(8px); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-live, .dl-live__dot::after { animation: none; }\n}",
+        "javascript": "const label = document.querySelector('.dl-live__text');\nconst states = ['Live now', 'Streaming', 'Connected'];\nlet index = 0;\n\nsetInterval(() => {\n  index = (index + 1) % states.length;\n  label.textContent = states[index];\n}, 2200);",
+        "react": "import { useEffect, useState } from 'react';\nimport './PulseIndicator.css';\n\nconst STATES = ['Live now', 'Streaming', 'Connected'];\n\nexport default function PulseIndicator({ labels = STATES, interval = 2200 }) {\n  const [index, setIndex] = useState(0);\n\n  useEffect(() => {\n    const timer = setInterval(() => setIndex((value) => (value + 1) % labels.length), interval);\n    return () => clearInterval(timer);\n  }, [labels.length, interval]);\n\n  return (\n    <div className=\"dl-live\" role=\"status\">\n      <span className=\"dl-live__dot\" aria-hidden=\"true\" />\n      <span className=\"dl-live__text\">{labels[index]}</span>\n    </div>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-003",
+      "slug": "responsive-navbar",
+      "name": "Responsive Navbar",
+      "description": "A navigation bar that collapses into an accessible mobile menu.",
+      "category": "Navigation",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "navbar",
+        "navigation",
+        "menu",
+        "responsive"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-04",
+      "popularity": 910,
+      "featured": true,
+      "previewType": "wide",
+      "code": {
+        "html": "<nav class=\"dl-nav\" aria-label=\"Main\">\n  <a class=\"dl-nav__brand\" href=\"#\">Acme</a>\n  <button class=\"dl-nav__toggle\" type=\"button\" aria-expanded=\"false\" aria-controls=\"dl-menu\">Menu</button>\n  <ul class=\"dl-nav__links\" id=\"dl-menu\">\n    <li><a href=\"#\">Product</a></li>\n    <li><a href=\"#\">Pricing</a></li>\n    <li><a href=\"#\">Docs</a></li>\n    <li><a class=\"dl-nav__cta\" href=\"#\">Sign up</a></li>\n  </ul>\n</nav>",
+        "css": ".dl-nav {\n  position: relative;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  width: 100%;\n  max-width: 720px;\n  padding: 14px 20px;\n  border: 1px solid #E5E7EB;\n  border-radius: 14px;\n  background: #fff;\n}\n\n.dl-nav__brand {\n  font-weight: 800;\n  color: #111827;\n  text-decoration: none;\n}\n\n.dl-nav__links {\n  display: flex;\n  align-items: center;\n  gap: 24px;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n\n.dl-nav__links a {\n  color: #4B5563;\n  font-size: 14px;\n  font-weight: 500;\n  text-decoration: none;\n}\n\n.dl-nav__links a:hover {\n  color: #E11D48;\n}\n\n.dl-nav__cta {\n  padding: 8px 16px;\n  border-radius: 8px;\n  background: #E11D48;\n  color: #fff !important;\n}\n\n.dl-nav__toggle {\n  display: none;\n  padding: 6px 12px;\n  border: 1px solid #D1D5DB;\n  border-radius: 8px;\n  background: #fff;\n  font-size: 14px;\n  cursor: pointer;\n}\n\n@media (max-width: 640px) {\n  .dl-nav__toggle {\n    display: block;\n  }\n\n  .dl-nav__links {\n    position: absolute;\n    top: calc(100% + 8px);\n    left: 0;\n    right: 0;\n    display: none;\n    flex-direction: column;\n    align-items: stretch;\n    gap: 14px;\n    padding: 18px 20px;\n    border: 1px solid #E5E7EB;\n    border-radius: 14px;\n    background: #fff;\n    box-shadow: 0 12px 28px rgba(17, 24, 39, 0.1);\n  }\n\n  .dl-nav__links.is-open {\n    display: flex;\n  }\n}",
+        "javascript": "const toggle = document.querySelector('.dl-nav__toggle');\nconst menu = document.querySelector('.dl-nav__links');\n\nfunction setOpen(open) {\n  menu.classList.toggle('is-open', open);\n  toggle.setAttribute('aria-expanded', String(open));\n}\n\ntoggle.addEventListener('click', () => {\n  setOpen(toggle.getAttribute('aria-expanded') !== 'true');\n});\n\nmenu.addEventListener('click', (event) => {\n  if (event.target.closest('a')) setOpen(false);\n});\n\ndocument.addEventListener('keydown', (event) => {\n  if (event.key === 'Escape') setOpen(false);\n});",
+        "react": "import { useState } from 'react';\nimport './ResponsiveNavbar.css';\n\nconst LINKS = ['Product', 'Pricing', 'Docs'];\n\nexport default function ResponsiveNavbar({ brand = 'Acme' }) {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <nav className=\"dl-nav\" aria-label=\"Main\">\n      <a className=\"dl-nav__brand\" href=\"/\">{brand}</a>\n      <button\n        type=\"button\"\n        className=\"dl-nav__toggle\"\n        aria-expanded={open}\n        aria-controls=\"dl-menu\"\n        onClick={() => setOpen((value) => !value)}\n      >\n        Menu\n      </button>\n      <ul className={'dl-nav__links' + (open ? ' is-open' : '')} id=\"dl-menu\">\n        {LINKS.map((label) => (\n          <li key={label}>\n            <a href=\"#\" onClick={() => setOpen(false)}>{label}</a>\n          </li>\n        ))}\n        <li>\n          <a className=\"dl-nav__cta\" href=\"#\" onClick={() => setOpen(false)}>Sign up</a>\n        </li>\n      </ul>\n    </nav>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-028",
+      "slug": "sidebar-layout",
+      "name": "Sidebar App Layout",
+      "description": "A responsive application shell with a collapsible sidebar, top bar and main content area.",
+      "category": "Layouts",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "layout",
+        "sidebar",
+        "app-shell",
+        "responsive"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-02",
+      "popularity": 740,
+      "featured": false,
+      "previewType": "full",
+      "code": {
+        "html": "<div class=\"dl-shell\">\n  <aside class=\"dl-shell__side\" id=\"dl-side\" aria-label=\"Sidebar\">\n    <strong class=\"dl-shell__brand\">Acme</strong>\n    <nav class=\"dl-shell__nav\" aria-label=\"App\">\n      <a href=\"#\" aria-current=\"page\">Overview</a>\n      <a href=\"#\">Projects</a>\n      <a href=\"#\">Reports</a>\n      <a href=\"#\">Settings</a>\n    </nav>\n  </aside>\n  <div class=\"dl-shell__main\">\n    <header class=\"dl-shell__top\">\n      <button class=\"dl-shell__toggle\" type=\"button\" aria-expanded=\"true\" aria-controls=\"dl-side\">Menu</button>\n      <span class=\"dl-shell__title\">Overview</span>\n    </header>\n    <section class=\"dl-shell__content\">\n      <h3>Welcome back</h3>\n      <p>Your content goes here. The sidebar collapses to give the page more room.</p>\n    </section>\n  </div>\n</div>",
+        "css": ".dl-shell {\n  display: flex;\n  width: 100%;\n  height: 100%;\n  min-height: 320px;\n  background: #fff;\n}\n\n.dl-shell__side {\n  display: flex;\n  flex: none;\n  flex-direction: column;\n  gap: 18px;\n  width: 200px;\n  padding: 20px 14px;\n  background: #111827;\n  transition: margin-left 220ms ease;\n}\n\n.dl-shell.is-collapsed .dl-shell__side {\n  margin-left: -200px;\n}\n\n.dl-shell__brand {\n  padding: 0 10px;\n  color: #fff;\n  font-size: 18px;\n}\n\n.dl-shell__nav {\n  display: grid;\n  gap: 4px;\n}\n\n.dl-shell__nav a {\n  padding: 9px 12px;\n  border-radius: 8px;\n  color: #D1D5DB;\n  font-size: 14px;\n  font-weight: 500;\n  text-decoration: none;\n}\n\n.dl-shell__nav a:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }\n.dl-shell__nav a[aria-current='page'] { background: #E11D48; color: #fff; }\n.dl-shell__nav a:focus-visible,\n.dl-shell__toggle:focus-visible { outline: 3px solid #FECDD3; outline-offset: 2px; }\n\n.dl-shell__main {\n  display: flex;\n  flex: 1;\n  flex-direction: column;\n  min-width: 0;\n  background: #F9FAFB;\n}\n\n.dl-shell__top {\n  display: flex;\n  align-items: center;\n  gap: 14px;\n  padding: 12px 18px;\n  border-bottom: 1px solid #E5E7EB;\n  background: #fff;\n}\n\n.dl-shell__toggle {\n  padding: 6px 12px;\n  border: 1px solid #D1D5DB;\n  border-radius: 8px;\n  background: #fff;\n  font-size: 13px;\n  font-weight: 600;\n  cursor: pointer;\n}\n\n.dl-shell__title { color: #111827; font-weight: 700; }\n\n.dl-shell__content { padding: 24px 22px; }\n.dl-shell__content h3 { margin: 0 0 6px; font-size: 20px; color: #111827; }\n.dl-shell__content p { margin: 0; max-width: 46ch; color: #4B5563; font-size: 14px; }\n\n@media (max-width: 560px) {\n  .dl-shell__side { width: 160px; }\n  .dl-shell.is-collapsed .dl-shell__side { margin-left: -160px; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-shell__side { transition: none; }\n}",
+        "javascript": "const shell = document.querySelector('.dl-shell');\nconst toggle = shell.querySelector('.dl-shell__toggle');\n\ntoggle.addEventListener('click', () => {\n  const collapsed = shell.classList.toggle('is-collapsed');\n  toggle.setAttribute('aria-expanded', String(!collapsed));\n});",
+        "react": "import { useState } from 'react';\nimport './SidebarLayout.css';\n\nconst LINKS = ['Overview', 'Projects', 'Reports', 'Settings'];\n\nexport default function SidebarLayout({ brand = 'Acme', links = LINKS, children }) {\n  const [collapsed, setCollapsed] = useState(false);\n  const [current, setCurrent] = useState(links[0]);\n\n  return (\n    <div className={'dl-shell' + (collapsed ? ' is-collapsed' : '')}>\n      <aside className=\"dl-shell__side\" id=\"dl-side\" aria-label=\"Sidebar\">\n        <strong className=\"dl-shell__brand\">{brand}</strong>\n        <nav className=\"dl-shell__nav\" aria-label=\"App\">\n          {links.map((link) => (\n            <a\n              key={link}\n              href=\"#\"\n              aria-current={current === link ? 'page' : undefined}\n              onClick={(event) => {\n                event.preventDefault();\n                setCurrent(link);\n              }}\n            >\n              {link}\n            </a>\n          ))}\n        </nav>\n      </aside>\n      <div className=\"dl-shell__main\">\n        <header className=\"dl-shell__top\">\n          <button\n            type=\"button\"\n            className=\"dl-shell__toggle\"\n            aria-expanded={!collapsed}\n            aria-controls=\"dl-side\"\n            onClick={() => setCollapsed((value) => !value)}\n          >\n            Menu\n          </button>\n          <span className=\"dl-shell__title\">{current}</span>\n        </header>\n        <section className=\"dl-shell__content\">\n          {children ?? (\n            <>\n              <h3>Welcome back</h3>\n              <p>Your content goes here. The sidebar collapses to give the page more room.</p>\n            </>\n          )}\n        </section>\n      </div>\n    </div>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-014",
+      "slug": "simple-footer",
+      "name": "Simple Footer",
+      "description": "A tidy multi-column footer with link groups and an auto-updating year.",
+      "category": "Layouts",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "footer",
+        "links",
+        "layout",
+        "site"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-09-25",
+      "popularity": 400,
+      "featured": false,
+      "previewType": "wide",
+      "code": {
+        "html": "<footer class=\"dl-footer\">\n  <div class=\"dl-footer__brand\">\n    <strong>Acme</strong>\n    <p>Tools for teams who care about craft.</p>\n  </div>\n  <nav class=\"dl-footer__col\" aria-label=\"Product\">\n    <h4>Product</h4>\n    <a href=\"#\">Features</a>\n    <a href=\"#\">Pricing</a>\n    <a href=\"#\">Changelog</a>\n  </nav>\n  <nav class=\"dl-footer__col\" aria-label=\"Company\">\n    <h4>Company</h4>\n    <a href=\"#\">About</a>\n    <a href=\"#\">Careers</a>\n    <a href=\"#\">Contact</a>\n  </nav>\n  <p class=\"dl-footer__legal\">&copy; <span id=\"dl-year\">2026</span> Acme Inc. All rights reserved.</p>\n</footer>",
+        "css": ".dl-footer {\n  display: grid;\n  grid-template-columns: 1.6fr 1fr 1fr;\n  gap: 32px;\n  width: 100%;\n  max-width: 680px;\n  padding: 32px;\n  border-radius: 18px;\n  background: #111827;\n  color: #D1D5DB;\n}\n\n.dl-footer__brand strong {\n  color: #fff;\n  font-size: 18px;\n}\n\n.dl-footer__brand p {\n  margin: 8px 0 0;\n  max-width: 26ch;\n  color: #9CA3AF;\n  font-size: 14px;\n}\n\n.dl-footer__col {\n  display: grid;\n  align-content: start;\n  gap: 10px;\n}\n\n.dl-footer__col h4 {\n  margin: 0 0 4px;\n  color: #fff;\n  font-size: 13px;\n  letter-spacing: 0.04em;\n  text-transform: uppercase;\n}\n\n.dl-footer__col a {\n  color: #9CA3AF;\n  font-size: 14px;\n  text-decoration: none;\n  transition: color 160ms ease;\n}\n\n.dl-footer__col a:hover {\n  color: #F43F5E;\n}\n\n.dl-footer__legal {\n  grid-column: 1 / -1;\n  margin: 0;\n  padding-top: 20px;\n  border-top: 1px solid #1F2937;\n  color: #6B7280;\n  font-size: 13px;\n}",
+        "javascript": "document.getElementById('dl-year').textContent = new Date().getFullYear();",
+        "react": "import './SimpleFooter.css';\n\nconst COLUMNS = {\n  Product: ['Features', 'Pricing', 'Changelog'],\n  Company: ['About', 'Careers', 'Contact'],\n};\n\nexport default function SimpleFooter({ brand = 'Acme', tagline = 'Tools for teams who care about craft.' }) {\n  return (\n    <footer className=\"dl-footer\">\n      <div className=\"dl-footer__brand\">\n        <strong>{brand}</strong>\n        <p>{tagline}</p>\n      </div>\n      {Object.entries(COLUMNS).map(([title, links]) => (\n        <nav key={title} className=\"dl-footer__col\" aria-label={title}>\n          <h4>{title}</h4>\n          {links.map((label) => (\n            <a key={label} href=\"#\">{label}</a>\n          ))}\n        </nav>\n      ))}\n      <p className=\"dl-footer__legal\">\n        &copy; {new Date().getFullYear()} {brand} Inc. All rights reserved.\n      </p>\n    </footer>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-022",
+      "slug": "skeleton-loader",
+      "name": "Skeleton Loader",
+      "description": "A shimmering placeholder card that holds layout while content loads, then swaps in the real content.",
+      "category": "Loaders",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "loader",
+        "skeleton",
+        "placeholder",
+        "loading"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-09",
+      "popularity": 580,
+      "featured": false,
+      "previewType": "card",
+      "code": {
+        "html": "<div class=\"dl-skel\">\n  <div class=\"dl-skel__card\" aria-busy=\"true\">\n    <div class=\"dl-skel__row\">\n      <span class=\"dl-skel__block dl-skel__avatar\"></span>\n      <span class=\"dl-skel__lines\">\n        <span class=\"dl-skel__block dl-skel__line dl-skel__line--short\"></span>\n        <span class=\"dl-skel__block dl-skel__line dl-skel__line--tiny\"></span>\n      </span>\n    </div>\n    <span class=\"dl-skel__block dl-skel__line\"></span>\n    <span class=\"dl-skel__block dl-skel__line\"></span>\n    <span class=\"dl-skel__block dl-skel__line dl-skel__line--short\"></span>\n  </div>\n  <button class=\"dl-skel__btn\" type=\"button\">Reload content</button>\n</div>",
+        "css": ".dl-skel {\n  width: 320px;\n  display: grid;\n  gap: 16px;\n}\n\n.dl-skel__card {\n  display: grid;\n  gap: 12px;\n  padding: 20px;\n  border: 1px solid #E5E7EB;\n  border-radius: 16px;\n  background: #fff;\n  min-height: 190px;\n  align-content: start;\n}\n\n.dl-skel__row {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  margin-bottom: 4px;\n}\n\n.dl-skel__lines {\n  display: grid;\n  flex: 1;\n  gap: 8px;\n}\n\n.dl-skel__block {\n  display: block;\n  border-radius: 8px;\n  background: linear-gradient(90deg, #F3F4F6 25%, #E5E7EB 50%, #F3F4F6 75%);\n  background-size: 200% 100%;\n  animation: dl-skel-shimmer 1.4s linear infinite;\n}\n\n.dl-skel__avatar { width: 44px; height: 44px; border-radius: 50%; flex: none; }\n.dl-skel__line { height: 12px; }\n.dl-skel__line--short { width: 60%; }\n.dl-skel__line--tiny { width: 35%; height: 10px; }\n\n.dl-skel__real {\n  display: grid;\n  gap: 6px;\n  color: #374151;\n  font-size: 14px;\n}\n\n.dl-skel__real strong { color: #111827; font-size: 16px; }\n.dl-skel__real p { margin: 8px 0 0; }\n\n.dl-skel__btn {\n  justify-self: start;\n  padding: 9px 16px;\n  border: 1px solid #D1D5DB;\n  border-radius: 10px;\n  background: #fff;\n  font-weight: 600;\n  cursor: pointer;\n}\n\n.dl-skel__btn:hover { background: #F3F4F6; }\n.dl-skel__btn:focus-visible { outline: 3px solid #FECDD3; outline-offset: 2px; }\n\n@keyframes dl-skel-shimmer {\n  to { background-position: -200% 0; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-skel__block { animation: none; }\n}",
+        "javascript": "const card = document.querySelector('.dl-skel__card');\nconst button = document.querySelector('.dl-skel__btn');\nconst skeleton = card.innerHTML;\n\nconst content =\n  '<div class=\"dl-skel__real\">' +\n  '<strong>Quarterly report</strong>' +\n  '<span>Updated 2 minutes ago</span>' +\n  '<p>Revenue grew steadily across all regions, led by strong subscription renewals.</p>' +\n  '</div>';\n\nfunction load() {\n  card.setAttribute('aria-busy', 'true');\n  card.innerHTML = skeleton;\n  button.disabled = true;\n\n  setTimeout(() => {\n    card.innerHTML = content;\n    card.setAttribute('aria-busy', 'false');\n    button.disabled = false;\n  }, 1600);\n}\n\nbutton.addEventListener('click', load);\nload();",
+        "react": "import { useEffect, useState } from 'react';\nimport './SkeletonLoader.css';\n\nfunction Skeleton() {\n  return (\n    <>\n      <div className=\"dl-skel__row\">\n        <span className=\"dl-skel__block dl-skel__avatar\" />\n        <span className=\"dl-skel__lines\">\n          <span className=\"dl-skel__block dl-skel__line dl-skel__line--short\" />\n          <span className=\"dl-skel__block dl-skel__line dl-skel__line--tiny\" />\n        </span>\n      </div>\n      <span className=\"dl-skel__block dl-skel__line\" />\n      <span className=\"dl-skel__block dl-skel__line\" />\n      <span className=\"dl-skel__block dl-skel__line dl-skel__line--short\" />\n    </>\n  );\n}\n\nexport default function SkeletonLoader({ delay = 1600 }) {\n  const [loading, setLoading] = useState(true);\n\n  useEffect(() => {\n    if (!loading) return undefined;\n    const timer = setTimeout(() => setLoading(false), delay);\n    return () => clearTimeout(timer);\n  }, [loading, delay]);\n\n  return (\n    <div className=\"dl-skel\">\n      <div className=\"dl-skel__card\" aria-busy={loading}>\n        {loading ? (\n          <Skeleton />\n        ) : (\n          <div className=\"dl-skel__real\">\n            <strong>Quarterly report</strong>\n            <span>Updated 2 minutes ago</span>\n            <p>Revenue grew steadily across all regions, led by strong subscription renewals.</p>\n          </div>\n        )}\n      </div>\n      <button type=\"button\" className=\"dl-skel__btn\" disabled={loading} onClick={() => setLoading(true)}>\n        Reload content\n      </button>\n    </div>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-023",
+      "slug": "slide-over-drawer",
+      "name": "Slide-over Drawer",
+      "description": "A side panel that slides in over the page, with focus management, overlay click and Escape to close.",
+      "category": "Modals",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "drawer",
+        "modal",
+        "panel",
+        "overlay"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-10",
+      "popularity": 560,
+      "featured": false,
+      "previewType": "overlay",
+      "code": {
+        "html": "<button class=\"dl-dr-open\" type=\"button\">Open filters</button>\n\n<div class=\"dl-dr-overlay\" hidden>\n  <aside class=\"dl-dr\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dl-dr-title\">\n    <header class=\"dl-dr__head\">\n      <h3 id=\"dl-dr-title\">Filters</h3>\n      <button class=\"dl-dr__close\" type=\"button\" aria-label=\"Close filters\">&times;</button>\n    </header>\n    <div class=\"dl-dr__body\">\n      <label><input type=\"checkbox\" checked> In stock</label>\n      <label><input type=\"checkbox\"> On sale</label>\n      <label><input type=\"checkbox\"> Free shipping</label>\n    </div>\n    <footer class=\"dl-dr__foot\">\n      <button class=\"dl-dr__apply\" type=\"button\">Apply filters</button>\n    </footer>\n  </aside>\n</div>",
+        "css": ".dl-dr-open {\n  padding: 10px 18px;\n  border: 1px solid #D1D5DB;\n  border-radius: 10px;\n  background: #fff;\n  font-weight: 600;\n  cursor: pointer;\n}\n\n.dl-dr-open:hover { background: #F3F4F6; }\n\n.dl-dr-overlay {\n  position: fixed;\n  inset: 0;\n  z-index: 10;\n  display: flex;\n  justify-content: flex-end;\n  background: rgba(17, 24, 39, 0.5);\n  animation: dl-dr-fade 180ms ease;\n}\n\n.dl-dr-overlay[hidden] { display: none; }\n\n.dl-dr {\n  display: flex;\n  flex-direction: column;\n  width: min(320px, 100%);\n  height: 100%;\n  background: #fff;\n  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.2);\n  animation: dl-dr-slide 240ms cubic-bezier(0.2, 0.7, 0.2, 1);\n}\n\n.dl-dr__head,\n.dl-dr__foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 16px 20px;\n}\n\n.dl-dr__head { border-bottom: 1px solid #E5E7EB; }\n.dl-dr__head h3 { margin: 0; font-size: 18px; }\n.dl-dr__foot { border-top: 1px solid #E5E7EB; }\n\n.dl-dr__close {\n  width: 34px;\n  height: 34px;\n  border: 0;\n  border-radius: 8px;\n  background: transparent;\n  font-size: 24px;\n  line-height: 1;\n  cursor: pointer;\n}\n\n.dl-dr__close:hover { background: #F3F4F6; }\n\n.dl-dr__body {\n  display: grid;\n  flex: 1;\n  align-content: start;\n  gap: 14px;\n  padding: 20px;\n  color: #374151;\n  font-size: 15px;\n}\n\n.dl-dr__body label { display: flex; align-items: center; gap: 10px; cursor: pointer; }\n.dl-dr__body input { width: 18px; height: 18px; accent-color: #E11D48; }\n\n.dl-dr__apply {\n  width: 100%;\n  padding: 12px;\n  border: 0;\n  border-radius: 10px;\n  background: #E11D48;\n  color: #fff;\n  font-weight: 600;\n  cursor: pointer;\n}\n\n.dl-dr__apply:hover { background: #BE123C; }\n\n.dl-dr-open:focus-visible,\n.dl-dr__close:focus-visible,\n.dl-dr__apply:focus-visible,\n.dl-dr__body input:focus-visible { outline: 3px solid #FECDD3; outline-offset: 2px; }\n\n@keyframes dl-dr-fade { from { opacity: 0; } }\n@keyframes dl-dr-slide { from { transform: translateX(100%); } }\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-dr-overlay, .dl-dr { animation: none; }\n}",
+        "javascript": "const openButton = document.querySelector('.dl-dr-open');\nconst overlay = document.querySelector('.dl-dr-overlay');\nconst drawer = overlay.querySelector('.dl-dr');\nconst closeButton = overlay.querySelector('.dl-dr__close');\n\nfunction focusable() {\n  return Array.from(drawer.querySelectorAll('button, input, [href]')).filter((el) => !el.disabled);\n}\n\nfunction open() {\n  overlay.hidden = false;\n  closeButton.focus();\n}\n\nfunction close() {\n  overlay.hidden = true;\n  openButton.focus();\n}\n\nopenButton.addEventListener('click', open);\ncloseButton.addEventListener('click', close);\noverlay.querySelector('.dl-dr__apply').addEventListener('click', close);\n\noverlay.addEventListener('click', (event) => {\n  if (event.target === overlay) close();\n});\n\ndocument.addEventListener('keydown', (event) => {\n  if (overlay.hidden) return;\n\n  if (event.key === 'Escape') {\n    close();\n    return;\n  }\n\n  // Keep Tab focus inside the drawer while it is open.\n  if (event.key === 'Tab') {\n    const items = focusable();\n    const first = items[0];\n    const last = items[items.length - 1];\n    if (event.shiftKey && document.activeElement === first) {\n      event.preventDefault();\n      last.focus();\n    } else if (!event.shiftKey && document.activeElement === last) {\n      event.preventDefault();\n      first.focus();\n    }\n  }\n});",
+        "react": "import { useEffect, useRef } from 'react';\nimport './SlideOverDrawer.css';\n\nexport default function SlideOverDrawer({ open, onClose, title = 'Filters', children }) {\n  const drawerRef = useRef(null);\n  const closeRef = useRef(null);\n\n  useEffect(() => {\n    if (!open) return undefined;\n    closeRef.current?.focus();\n\n    const onKeyDown = (event) => {\n      if (event.key === 'Escape') {\n        onClose();\n        return;\n      }\n      if (event.key !== 'Tab') return;\n\n      // Keep Tab focus inside the drawer while it is open.\n      const items = Array.from(drawerRef.current.querySelectorAll('button, input, [href]')).filter((el) => !el.disabled);\n      const first = items[0];\n      const last = items[items.length - 1];\n      if (event.shiftKey && document.activeElement === first) {\n        event.preventDefault();\n        last.focus();\n      } else if (!event.shiftKey && document.activeElement === last) {\n        event.preventDefault();\n        first.focus();\n      }\n    };\n\n    document.addEventListener('keydown', onKeyDown);\n    return () => document.removeEventListener('keydown', onKeyDown);\n  }, [open, onClose]);\n\n  if (!open) return null;\n\n  return (\n    <div className=\"dl-dr-overlay\" onClick={(event) => event.target === event.currentTarget && onClose()}>\n      <aside ref={drawerRef} className=\"dl-dr\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dl-dr-title\">\n        <header className=\"dl-dr__head\">\n          <h3 id=\"dl-dr-title\">{title}</h3>\n          <button ref={closeRef} type=\"button\" className=\"dl-dr__close\" aria-label={'Close ' + title.toLowerCase()} onClick={onClose}>\n            &times;\n          </button>\n        </header>\n        <div className=\"dl-dr__body\">{children}</div>\n        <footer className=\"dl-dr__foot\">\n          <button type=\"button\" className=\"dl-dr__apply\" onClick={onClose}>Apply filters</button>\n        </footer>\n      </aside>\n    </div>\n  );\n}\n\n// Usage:\n// const [open, setOpen] = useState(false);\n// <button onClick={() => setOpen(true)}>Open filters</button>\n// <SlideOverDrawer open={open} onClose={() => setOpen(false)}>...</SlideOverDrawer>"
+      }
+    },
+    {
+      "id": "cmp-006",
+      "slug": "spinner-loader",
+      "name": "Spinner Loaders",
+      "description": "Three lightweight pure-CSS loaders: ring, dots and progress bar.",
+      "category": "Loaders",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "React"
+      ],
+      "tags": [
+        "loader",
+        "spinner",
+        "loading",
+        "css"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-10-09",
+      "popularity": 610,
+      "featured": false,
+      "previewType": "inline",
+      "code": {
+        "html": "<div class=\"dl-loaders\" role=\"status\" aria-label=\"Loading\">\n  <div class=\"dl-ring\"></div>\n  <div class=\"dl-dots\"><span></span><span></span><span></span></div>\n  <div class=\"dl-bar\"><span></span></div>\n</div>",
+        "css": ".dl-loaders {\n  --dl-color: #E11D48;\n  --dl-speed: 0.9s;\n  display: flex;\n  align-items: center;\n  gap: 48px;\n}\n\n.dl-ring {\n  width: 44px;\n  height: 44px;\n  border: 4px solid #FFE4E6;\n  border-top-color: var(--dl-color);\n  border-radius: 50%;\n  animation: dl-spin var(--dl-speed) linear infinite;\n}\n\n.dl-dots {\n  display: flex;\n  gap: 8px;\n}\n\n.dl-dots span {\n  width: 12px;\n  height: 12px;\n  border-radius: 50%;\n  background: var(--dl-color);\n  animation: dl-bounce var(--dl-speed) ease-in-out infinite;\n}\n\n.dl-dots span:nth-child(2) { animation-delay: 0.15s; }\n.dl-dots span:nth-child(3) { animation-delay: 0.3s; }\n\n.dl-bar {\n  width: 140px;\n  height: 6px;\n  overflow: hidden;\n  border-radius: 999px;\n  background: #FFE4E6;\n}\n\n.dl-bar span {\n  display: block;\n  width: 40%;\n  height: 100%;\n  border-radius: 999px;\n  background: var(--dl-color);\n  animation: dl-slide calc(var(--dl-speed) * 1.6) ease-in-out infinite;\n}\n\n@keyframes dl-spin {\n  to { transform: rotate(360deg); }\n}\n\n@keyframes dl-bounce {\n  0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; }\n  40% { transform: scale(1); opacity: 1; }\n}\n\n@keyframes dl-slide {\n  0% { transform: translateX(-100%); }\n  100% { transform: translateX(350%); }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-ring, .dl-dots span, .dl-bar span { animation: none; }\n}",
+        "javascript": "",
+        "react": "import './SpinnerLoaders.css';\n\nexport default function SpinnerLoaders({ label = 'Loading' }) {\n  return (\n    <div className=\"dl-loaders\" role=\"status\" aria-label={label}>\n      <div className=\"dl-ring\" />\n      <div className=\"dl-dots\">\n        <span />\n        <span />\n        <span />\n      </div>\n      <div className=\"dl-bar\">\n        <span />\n      </div>\n    </div>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-025",
+      "slug": "spotlight-card",
+      "name": "Spotlight Hover Background",
+      "description": "A dark surface where a soft rose spotlight follows the cursor, lighting up tiles as you move across them.",
+      "category": "Background Effects",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "background",
+        "spotlight",
+        "hover",
+        "pointer"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-11",
+      "popularity": 750,
+      "featured": true,
+      "previewType": "full",
+      "code": {
+        "html": "<section class=\"dl-spot\" aria-label=\"Features\">\n  <article class=\"dl-spot__tile\">\n    <h3>Fast</h3>\n    <p>Ships only the code you use.</p>\n  </article>\n  <article class=\"dl-spot__tile\">\n    <h3>Accessible</h3>\n    <p>Keyboard and screen reader ready.</p>\n  </article>\n  <article class=\"dl-spot__tile\">\n    <h3>Themeable</h3>\n    <p>Every color is a CSS variable.</p>\n  </article>\n</section>",
+        "css": ".dl-spot {\n  --dl-spot-x: -200px;\n  --dl-spot-y: -200px;\n  --dl-spot-color: 244, 63, 94;\n  position: relative;\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 16px;\n  align-content: center;\n  width: 100%;\n  height: 100%;\n  min-height: 300px;\n  padding: 28px;\n  background: #0B0F19;\n  overflow: hidden;\n}\n\n.dl-spot::before {\n  content: '';\n  position: absolute;\n  inset: 0;\n  background: radial-gradient(\n    260px circle at var(--dl-spot-x) var(--dl-spot-y),\n    rgba(var(--dl-spot-color), 0.2),\n    transparent 70%\n  );\n  pointer-events: none;\n}\n\n.dl-spot__tile {\n  position: relative;\n  padding: 22px 18px;\n  border: 1px solid #1F2937;\n  border-radius: 14px;\n  background: rgba(17, 24, 39, 0.7);\n  color: #D1D5DB;\n}\n\n.dl-spot__tile h3 {\n  margin: 0 0 6px;\n  color: #fff;\n  font-size: 17px;\n}\n\n.dl-spot__tile p {\n  margin: 0;\n  font-size: 13px;\n  color: #9CA3AF;\n}\n\n@media (max-width: 560px) {\n  .dl-spot { grid-template-columns: 1fr; }\n}",
+        "javascript": "const area = document.querySelector('.dl-spot');\n\narea.addEventListener('pointermove', (event) => {\n  const rect = area.getBoundingClientRect();\n  area.style.setProperty('--dl-spot-x', event.clientX - rect.left + 'px');\n  area.style.setProperty('--dl-spot-y', event.clientY - rect.top + 'px');\n});\n\narea.addEventListener('pointerleave', () => {\n  area.style.setProperty('--dl-spot-x', '-200px');\n  area.style.setProperty('--dl-spot-y', '-200px');\n});",
+        "react": "import { useRef } from 'react';\nimport './SpotlightBackground.css';\n\nconst TILES = [\n  { title: 'Fast', text: 'Ships only the code you use.' },\n  { title: 'Accessible', text: 'Keyboard and screen reader ready.' },\n  { title: 'Themeable', text: 'Every color is a CSS variable.' },\n];\n\nexport default function SpotlightBackground({ tiles = TILES }) {\n  const areaRef = useRef(null);\n\n  const move = (event) => {\n    const area = areaRef.current;\n    const rect = area.getBoundingClientRect();\n    area.style.setProperty('--dl-spot-x', event.clientX - rect.left + 'px');\n    area.style.setProperty('--dl-spot-y', event.clientY - rect.top + 'px');\n  };\n\n  const leave = () => {\n    areaRef.current.style.setProperty('--dl-spot-x', '-200px');\n    areaRef.current.style.setProperty('--dl-spot-y', '-200px');\n  };\n\n  return (\n    <section ref={areaRef} className=\"dl-spot\" aria-label=\"Features\" onPointerMove={move} onPointerLeave={leave}>\n      {tiles.map((tile) => (\n        <article key={tile.title} className=\"dl-spot__tile\">\n          <h3>{tile.title}</h3>\n          <p>{tile.text}</p>\n        </article>\n      ))}\n    </section>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-010",
+      "slug": "stat-cards",
+      "name": "Stat Cards",
+      "description": "KPI cards with a value, trend indicator and inline sparkline.",
+      "category": "Dashboards",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "React"
+      ],
+      "tags": [
+        "dashboard",
+        "kpi",
+        "stats",
+        "metrics"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-11-29",
+      "popularity": 650,
+      "featured": false,
+      "previewType": "wide",
+      "code": {
+        "html": "<div class=\"dl-stats\">\n  <article class=\"dl-stat\">\n    <p class=\"dl-stat__label\">Revenue</p>\n    <p class=\"dl-stat__value\">$48,290</p>\n    <p class=\"dl-stat__trend is-up\">&#9650; 12.4% vs last month</p>\n    <svg class=\"dl-stat__spark\" viewBox=\"0 0 100 28\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n      <polyline points=\"0,22 15,18 30,20 45,12 60,14 75,7 100,3\" />\n    </svg>\n  </article>\n\n  <article class=\"dl-stat\">\n    <p class=\"dl-stat__label\">Active users</p>\n    <p class=\"dl-stat__value\">2,184</p>\n    <p class=\"dl-stat__trend is-down\">&#9660; 3.1% vs last month</p>\n    <svg class=\"dl-stat__spark is-down\" viewBox=\"0 0 100 28\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n      <polyline points=\"0,6 15,9 30,8 45,14 60,13 75,19 100,22\" />\n    </svg>\n  </article>\n</div>",
+        "css": ".dl-stats {\n  display: flex;\n  gap: 20px;\n}\n\n.dl-stat {\n  width: 250px;\n  padding: 22px;\n  border: 1px solid #E5E7EB;\n  border-radius: 16px;\n  background: #fff;\n  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.05);\n}\n\n.dl-stat p {\n  margin: 0;\n}\n\n.dl-stat__label {\n  color: #6B7280;\n  font-size: 13px;\n  font-weight: 600;\n}\n\n.dl-stat__value {\n  margin-top: 6px !important;\n  font-size: 32px;\n  font-weight: 800;\n  letter-spacing: -0.02em;\n}\n\n.dl-stat__trend {\n  margin-top: 4px !important;\n  font-size: 12px;\n  font-weight: 600;\n}\n\n.dl-stat__trend.is-up { color: #15803D; }\n.dl-stat__trend.is-down { color: #BE123C; }\n\n.dl-stat__spark {\n  width: 100%;\n  height: 44px;\n  margin-top: 14px;\n}\n\n.dl-stat__spark polyline {\n  fill: none;\n  stroke: #15803D;\n  stroke-width: 2;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n  vector-effect: non-scaling-stroke;\n}\n\n.dl-stat__spark.is-down polyline {\n  stroke: #E11D48;\n}",
+        "javascript": "",
+        "react": "import './StatCards.css';\n\nfunction Sparkline({ points, down }) {\n  const max = Math.max(...points);\n  const min = Math.min(...points);\n  const range = max - min || 1;\n  const step = 100 / (points.length - 1);\n  const path = points\n    .map((value, index) => index * step + ',' + (26 - ((value - min) / range) * 24))\n    .join(' ');\n\n  return (\n    <svg className={'dl-stat__spark' + (down ? ' is-down' : '')} viewBox=\"0 0 100 28\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n      <polyline points={path} />\n    </svg>\n  );\n}\n\nexport function StatCard({ label, value, change, points }) {\n  const down = change < 0;\n  return (\n    <article className=\"dl-stat\">\n      <p className=\"dl-stat__label\">{label}</p>\n      <p className=\"dl-stat__value\">{value}</p>\n      <p className={'dl-stat__trend ' + (down ? 'is-down' : 'is-up')}>\n        {down ? '\\u25BC' : '\\u25B2'} {Math.abs(change)}% vs last month\n      </p>\n      <Sparkline points={points} down={down} />\n    </article>\n  );\n}\n\nexport default function StatCards() {\n  return (\n    <div className=\"dl-stats\">\n      <StatCard label=\"Revenue\" value=\"$48,290\" change={12.4} points={[4, 6, 5, 9, 8, 12, 15]} />\n      <StatCard label=\"Active users\" value=\"2,184\" change={-3.1} points={[14, 12, 13, 9, 10, 6, 4]} />\n    </div>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-019",
+      "slug": "tabs",
+      "name": "Accessible Tabs",
+      "description": "Keyboard-navigable tabs following the WAI-ARIA pattern, with arrow keys, Home and End support.",
+      "category": "Navigation",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "tabs",
+        "navigation",
+        "aria",
+        "keyboard"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-06",
+      "popularity": 690,
+      "featured": false,
+      "previewType": "card",
+      "code": {
+        "html": "<div class=\"dl-tabs\">\n  <div class=\"dl-tabs__list\" role=\"tablist\" aria-label=\"Project sections\">\n    <button role=\"tab\" id=\"tab-overview\" aria-controls=\"panel-overview\" aria-selected=\"true\" type=\"button\">Overview</button>\n    <button role=\"tab\" id=\"tab-activity\" aria-controls=\"panel-activity\" aria-selected=\"false\" tabindex=\"-1\" type=\"button\">Activity</button>\n    <button role=\"tab\" id=\"tab-settings\" aria-controls=\"panel-settings\" aria-selected=\"false\" tabindex=\"-1\" type=\"button\">Settings</button>\n  </div>\n  <div role=\"tabpanel\" id=\"panel-overview\" aria-labelledby=\"tab-overview\" tabindex=\"0\">\n    <p>A summary of the project: status, owners and the next milestone.</p>\n  </div>\n  <div role=\"tabpanel\" id=\"panel-activity\" aria-labelledby=\"tab-activity\" tabindex=\"0\" hidden>\n    <p>Recent commits, reviews and deployments appear here.</p>\n  </div>\n  <div role=\"tabpanel\" id=\"panel-settings\" aria-labelledby=\"tab-settings\" tabindex=\"0\" hidden>\n    <p>Manage members, integrations and notification preferences.</p>\n  </div>\n</div>",
+        "css": ".dl-tabs {\n  width: 420px;\n  max-width: 100%;\n  border: 1px solid #E5E7EB;\n  border-radius: 14px;\n  background: #fff;\n  overflow: hidden;\n}\n\n.dl-tabs__list {\n  display: flex;\n  gap: 4px;\n  padding: 0 12px;\n  border-bottom: 1px solid #E5E7EB;\n  background: #F9FAFB;\n}\n\n.dl-tabs [role='tab'] {\n  position: relative;\n  padding: 14px 14px;\n  border: 0;\n  background: transparent;\n  color: #4B5563;\n  font-size: 14px;\n  font-weight: 600;\n  cursor: pointer;\n  transition: color 160ms ease;\n}\n\n.dl-tabs [role='tab']:hover {\n  color: #111827;\n}\n\n.dl-tabs [role='tab'][aria-selected='true'] {\n  color: #BE123C;\n}\n\n.dl-tabs [role='tab'][aria-selected='true']::after {\n  content: '';\n  position: absolute;\n  left: 8px;\n  right: 8px;\n  bottom: -1px;\n  height: 2px;\n  border-radius: 2px;\n  background: #E11D48;\n}\n\n.dl-tabs [role='tab']:focus-visible,\n.dl-tabs [role='tabpanel']:focus-visible {\n  outline: 3px solid #FECDD3;\n  outline-offset: -3px;\n}\n\n.dl-tabs [role='tabpanel'] {\n  padding: 22px 20px;\n  color: #374151;\n  font-size: 14px;\n}\n\n.dl-tabs [role='tabpanel'] p {\n  margin: 0;\n}",
+        "javascript": "const list = document.querySelector('.dl-tabs__list');\nconst tabs = Array.from(list.querySelectorAll('[role=\"tab\"]'));\n\nfunction select(tab, focus) {\n  tabs.forEach((item) => {\n    const active = item === tab;\n    item.setAttribute('aria-selected', String(active));\n    item.tabIndex = active ? 0 : -1;\n    document.getElementById(item.getAttribute('aria-controls')).hidden = !active;\n  });\n  if (focus) tab.focus();\n}\n\nlist.addEventListener('click', (event) => {\n  const tab = event.target.closest('[role=\"tab\"]');\n  if (tab) select(tab, false);\n});\n\nlist.addEventListener('keydown', (event) => {\n  const current = tabs.indexOf(document.activeElement);\n  if (current === -1) return;\n\n  const keys = {\n    ArrowRight: (current + 1) % tabs.length,\n    ArrowLeft: (current - 1 + tabs.length) % tabs.length,\n    Home: 0,\n    End: tabs.length - 1,\n  };\n  if (!(event.key in keys)) return;\n\n  event.preventDefault();\n  select(tabs[keys[event.key]], true);\n});",
+        "react": "import { useRef, useState } from 'react';\nimport './Tabs.css';\n\nconst TABS = [\n  { id: 'overview', label: 'Overview', body: 'A summary of the project: status, owners and the next milestone.' },\n  { id: 'activity', label: 'Activity', body: 'Recent commits, reviews and deployments appear here.' },\n  { id: 'settings', label: 'Settings', body: 'Manage members, integrations and notification preferences.' },\n];\n\nexport default function Tabs({ tabs = TABS, label = 'Project sections' }) {\n  const [active, setActive] = useState(tabs[0].id);\n  const refs = useRef({});\n\n  const move = (index) => {\n    const next = tabs[(index + tabs.length) % tabs.length];\n    setActive(next.id);\n    refs.current[next.id]?.focus();\n  };\n\n  const onKeyDown = (event, index) => {\n    const handlers = {\n      ArrowRight: () => move(index + 1),\n      ArrowLeft: () => move(index - 1),\n      Home: () => move(0),\n      End: () => move(tabs.length - 1),\n    };\n    if (handlers[event.key]) {\n      event.preventDefault();\n      handlers[event.key]();\n    }\n  };\n\n  return (\n    <div className=\"dl-tabs\">\n      <div className=\"dl-tabs__list\" role=\"tablist\" aria-label={label}>\n        {tabs.map((tab, index) => (\n          <button\n            key={tab.id}\n            ref={(node) => { refs.current[tab.id] = node; }}\n            type=\"button\"\n            role=\"tab\"\n            id={'tab-' + tab.id}\n            aria-controls={'panel-' + tab.id}\n            aria-selected={active === tab.id}\n            tabIndex={active === tab.id ? 0 : -1}\n            onClick={() => setActive(tab.id)}\n            onKeyDown={(event) => onKeyDown(event, index)}\n          >\n            {tab.label}\n          </button>\n        ))}\n      </div>\n      {tabs.map((tab) => (\n        <div key={tab.id} role=\"tabpanel\" id={'panel-' + tab.id} aria-labelledby={'tab-' + tab.id} tabIndex={0} hidden={active !== tab.id}>\n          <p>{tab.body}</p>\n        </div>\n      ))}\n    </div>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-020",
+      "slug": "toggle-switch",
+      "name": "Toggle Switch",
+      "description": "An accessible on/off switch built on a native checkbox, with a live status label.",
+      "category": "Forms",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "form",
+        "toggle",
+        "switch",
+        "checkbox"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-03",
+      "popularity": 640,
+      "featured": false,
+      "previewType": "inline",
+      "code": {
+        "html": "<label class=\"dl-switch\">\n  <input class=\"dl-switch__input\" type=\"checkbox\" role=\"switch\" checked>\n  <span class=\"dl-switch__track\" aria-hidden=\"true\"><span class=\"dl-switch__thumb\"></span></span>\n  <span class=\"dl-switch__text\">Email notifications: <strong>On</strong></span>\n</label>",
+        "css": ".dl-switch {\n  display: inline-flex;\n  align-items: center;\n  gap: 14px;\n  color: #374151;\n  font-size: 15px;\n  cursor: pointer;\n  user-select: none;\n}\n\n.dl-switch__input {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  margin: -1px;\n  overflow: hidden;\n  clip: rect(0, 0, 0, 0);\n}\n\n.dl-switch__track {\n  position: relative;\n  flex: none;\n  width: 48px;\n  height: 28px;\n  border-radius: 999px;\n  background: #D1D5DB;\n  transition: background 200ms ease;\n}\n\n.dl-switch__thumb {\n  position: absolute;\n  top: 3px;\n  left: 3px;\n  width: 22px;\n  height: 22px;\n  border-radius: 50%;\n  background: #fff;\n  box-shadow: 0 1px 3px rgba(17, 24, 39, 0.3);\n  transition: transform 200ms ease;\n}\n\n.dl-switch__input:checked + .dl-switch__track {\n  background: #E11D48;\n}\n\n.dl-switch__input:checked + .dl-switch__track .dl-switch__thumb {\n  transform: translateX(20px);\n}\n\n.dl-switch__input:focus-visible + .dl-switch__track {\n  outline: 3px solid #FECDD3;\n  outline-offset: 2px;\n}\n\n.dl-switch__text strong {\n  color: #111827;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-switch__track,\n  .dl-switch__thumb { transition: none; }\n}",
+        "javascript": "const input = document.querySelector('.dl-switch__input');\nconst state = document.querySelector('.dl-switch__text strong');\n\ninput.addEventListener('change', () => {\n  state.textContent = input.checked ? 'On' : 'Off';\n});",
+        "react": "import { useState } from 'react';\nimport './ToggleSwitch.css';\n\nexport default function ToggleSwitch({ label = 'Email notifications', defaultChecked = true, onChange }) {\n  const [checked, setChecked] = useState(defaultChecked);\n\n  const handleChange = (event) => {\n    setChecked(event.target.checked);\n    onChange?.(event.target.checked);\n  };\n\n  return (\n    <label className=\"dl-switch\">\n      <input className=\"dl-switch__input\" type=\"checkbox\" role=\"switch\" checked={checked} onChange={handleChange} />\n      <span className=\"dl-switch__track\" aria-hidden=\"true\">\n        <span className=\"dl-switch__thumb\" />\n      </span>\n      <span className=\"dl-switch__text\">\n        {label}: <strong>{checked ? 'On' : 'Off'}</strong>\n      </span>\n    </label>\n  );\n}"
+      }
+    },
+    {
+      "id": "cmp-026",
+      "slug": "typewriter-text",
+      "name": "Typewriter Text",
+      "description": "A headline that types and erases rotating phrases, with a blinking caret and reduced-motion support.",
+      "category": "Animations",
+      "frameworks": [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ],
+      "tags": [
+        "animation",
+        "typewriter",
+        "text",
+        "headline"
+      ],
+      "author": "DevLayers",
+      "license": "MIT",
+      "createdAt": "2026-12-08",
+      "popularity": 510,
+      "featured": false,
+      "previewType": "inline",
+      "code": {
+        "html": "<p class=\"dl-type\">\n  <span>We build </span><span class=\"dl-type__text\" aria-hidden=\"true\"></span><span class=\"dl-type__caret\" aria-hidden=\"true\"></span>\n  <span class=\"dl-type__sr\">fast interfaces, accessible forms and delightful products.</span>\n</p>",
+        "css": ".dl-type {\n  margin: 0;\n  color: #111827;\n  font-size: 26px;\n  font-weight: 800;\n  letter-spacing: -0.02em;\n  white-space: nowrap;\n}\n\n.dl-type__text {\n  color: #E11D48;\n}\n\n.dl-type__caret {\n  display: inline-block;\n  width: 3px;\n  height: 1em;\n  margin-left: 3px;\n  vertical-align: -0.12em;\n  background: #E11D48;\n  animation: dl-type-blink 1s steps(1) infinite;\n}\n\n.dl-type__sr {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  overflow: hidden;\n  clip: rect(0, 0, 0, 0);\n}\n\n@keyframes dl-type-blink {\n  50% { opacity: 0; }\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .dl-type__caret { animation: none; }\n}",
+        "javascript": "const target = document.querySelector('.dl-type__text');\nconst phrases = ['fast interfaces', 'accessible forms', 'delightful products'];\nconst reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n\nlet phrase = 0;\nlet length = 0;\nlet deleting = false;\n\nfunction tick() {\n  const text = phrases[phrase];\n  length += deleting ? -1 : 1;\n  target.textContent = text.slice(0, length);\n\n  let delay = deleting ? 40 : 85;\n  if (!deleting && length === text.length) {\n    deleting = true;\n    delay = 1400;\n  } else if (deleting && length === 0) {\n    deleting = false;\n    phrase = (phrase + 1) % phrases.length;\n    delay = 400;\n  }\n  setTimeout(tick, delay);\n}\n\nif (reduceMotion) {\n  target.textContent = phrases[0];\n} else {\n  tick();\n}",
+        "react": "import { useEffect, useState } from 'react';\nimport './TypewriterText.css';\n\nconst PHRASES = ['fast interfaces', 'accessible forms', 'delightful products'];\n\nexport default function TypewriterText({ prefix = 'We build ', phrases = PHRASES }) {\n  const [text, setText] = useState('');\n\n  useEffect(() => {\n    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {\n      setText(phrases[0]);\n      return undefined;\n    }\n\n    let phrase = 0;\n    let length = 0;\n    let deleting = false;\n    let timer;\n\n    const tick = () => {\n      const current = phrases[phrase];\n      length += deleting ? -1 : 1;\n      setText(current.slice(0, length));\n\n      let delay = deleting ? 40 : 85;\n      if (!deleting && length === current.length) {\n        deleting = true;\n        delay = 1400;\n      } else if (deleting && length === 0) {\n        deleting = false;\n        phrase = (phrase + 1) % phrases.length;\n        delay = 400;\n      }\n      timer = setTimeout(tick, delay);\n    };\n\n    tick();\n    return () => clearTimeout(timer);\n  }, [phrases]);\n\n  return (\n    <p className=\"dl-type\">\n      <span>{prefix}</span>\n      <span className=\"dl-type__text\" aria-hidden=\"true\">{text}</span>\n      <span className=\"dl-type__caret\" aria-hidden=\"true\" />\n      <span className=\"dl-type__sr\">{phrases.join(', ')}.</span>\n    </p>\n  );\n}"
+      }
+    }
+  ]
+}
