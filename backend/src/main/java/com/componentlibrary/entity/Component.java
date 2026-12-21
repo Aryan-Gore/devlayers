@@ -68,6 +68,9 @@ public class Component {
     @Column(name = "status", nullable = false, length = 20)
     private ComponentStatus status = ComponentStatus.PUBLISHED;
 
+    @Column(name = "current_version", nullable = false, length = 20)
+    private String currentVersion = "1.0.0";
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -101,6 +104,28 @@ public class Component {
     @PreUpdate
     void onUpdate() {
         updatedAt = Instant.now();
+    }
+
+    /**
+     * Brings the tags to exactly `newTags` by removing only the ones that are gone and adding only the new ones.
+     * (Clearing and re-adding would make Hibernate INSERT before it DELETEs and trip the unique key.)
+     */
+    public void replaceTags(List<String> newTags) {
+        tags.removeIf(existing -> !newTags.contains(existing.getTag()));
+        for (String tag : newTags) {
+            if (tags.stream().noneMatch(existing -> existing.getTag().equals(tag))) {
+                addTag(tag);
+            }
+        }
+    }
+
+    public void replaceFrameworks(List<String> newFrameworks) {
+        frameworks.removeIf(existing -> !newFrameworks.contains(existing.getFramework()));
+        for (String framework : newFrameworks) {
+            if (frameworks.stream().noneMatch(existing -> existing.getFramework().equals(framework))) {
+                addFramework(framework);
+            }
+        }
     }
 
     public void addTag(String tag) {
@@ -140,6 +165,8 @@ public class Component {
     public void setPopularity(int popularity) { this.popularity = popularity; }
     public ComponentStatus getStatus() { return status; }
     public void setStatus(ComponentStatus status) { this.status = status; }
+    public String getCurrentVersion() { return currentVersion; }
+    public void setCurrentVersion(String currentVersion) { this.currentVersion = currentVersion; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }

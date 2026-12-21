@@ -44,7 +44,7 @@ class ImportServiceTest {
         cacheManager = new ConcurrentMapCacheManager("componentDetail");
         cacheManager.getCache("componentDetail").put("old", "value");
         ImportValidator validator = new ImportValidator(Validation.buildDefaultValidatorFactory().getValidator());
-        service = new ImportService(components, categories, validator, (CacheManager) cacheManager,
+        service = new ImportService(components, categories, validator, mock(com.componentlibrary.submission.VersionService.class), (CacheManager) cacheManager,
                 mock(PlatformTransactionManager.class), 100);
     }
 

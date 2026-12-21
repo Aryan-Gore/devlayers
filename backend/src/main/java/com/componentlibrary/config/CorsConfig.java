@@ -18,6 +18,18 @@ public class CorsConfig implements WebMvcConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         // Registered first: the most specific pattern must win. The admin import is the only write route.
+        registry.addMapping("/api/v1/moderation/**")
+                .allowedOrigins(allowedOrigins)
+                .allowedMethods("GET", "POST", "OPTIONS")
+                .allowedHeaders("Content-Type", "X-Moderator-Token", "X-Moderator-Name")
+                .maxAge(3600);
+
+        registry.addMapping("/api/v1/submissions/**")
+                .allowedOrigins(allowedOrigins)
+                .allowedMethods("GET", "POST", "OPTIONS")
+                .allowedHeaders("Content-Type", "X-Tracking-Token")
+                .maxAge(3600);
+
         registry.addMapping("/api/v1/admin/**")
                 .allowedOrigins(allowedOrigins)
                 .allowedMethods("POST", "OPTIONS")

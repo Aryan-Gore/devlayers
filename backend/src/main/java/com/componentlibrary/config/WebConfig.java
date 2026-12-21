@@ -1,5 +1,7 @@
 package com.componentlibrary.config;
 
+import com.componentlibrary.security.ModeratorAccessInterceptor;
+import com.componentlibrary.security.SubmissionGuardInterceptor;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,14 +19,21 @@ import java.io.IOException;
 public class WebConfig implements WebMvcConfigurer {
 
     private final AdminAccessInterceptor adminAccess;
+    private final ModeratorAccessInterceptor moderatorAccess;
+    private final SubmissionGuardInterceptor submissionGuard;
 
-    public WebConfig(AdminAccessInterceptor adminAccess) {
+    public WebConfig(AdminAccessInterceptor adminAccess, ModeratorAccessInterceptor moderatorAccess,
+                     SubmissionGuardInterceptor submissionGuard) {
         this.adminAccess = adminAccess;
+        this.moderatorAccess = moderatorAccess;
+        this.submissionGuard = submissionGuard;
     }
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(adminAccess).addPathPatterns("/api/v1/admin/**");
+        registry.addInterceptor(moderatorAccess).addPathPatterns("/api/v1/moderation/**");
+        registry.addInterceptor(submissionGuard).addPathPatterns("/api/v1/submissions/**");
     }
 
     /** ETag support so unchanged catalog responses can be answered with 304. */

@@ -12,6 +12,7 @@ import com.componentlibrary.exception.DuplicateResourceException;
 import com.componentlibrary.exception.InvalidRequestException;
 import com.componentlibrary.repository.CategoryRepository;
 import com.componentlibrary.repository.ComponentRepository;
+import com.componentlibrary.submission.VersionService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -43,16 +44,18 @@ public class ImportService {
     private final ComponentRepository components;
     private final CategoryRepository categories;
     private final ImportValidator validator;
+    private final VersionService versions;
     private final CacheManager cacheManager;
     private final TransactionTemplate transaction;
     private final int maxItems;
 
     public ImportService(ComponentRepository components, CategoryRepository categories, ImportValidator validator,
-                         CacheManager cacheManager, PlatformTransactionManager transactionManager,
+                         VersionService versions, CacheManager cacheManager, PlatformTransactionManager transactionManager,
                          @Value("${app.admin.max-import-items:100}") int maxItems) {
         this.components = components;
         this.categories = categories;
         this.validator = validator;
+        this.versions = versions;
         this.cacheManager = cacheManager;
         this.transaction = new TransactionTemplate(transactionManager);
         this.maxItems = maxItems;
@@ -172,7 +175,9 @@ public class ImportService {
         try {
             transaction.executeWithoutResult(status -> {
                 for (NormalizedComponent value : toInsert) {
-                    components.save(toEntity(value));
+                    Component entity = toEntity(value);
+                    components.save(entity);
+                    versions.recordInitial(entity, null, null); // every public component starts at version 1.0.0
                 }
             });
         } catch (DataIntegrityViolationException ex) {

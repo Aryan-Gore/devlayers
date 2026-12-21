@@ -33,6 +33,9 @@ services:
       DB_PASSWORD: ${MYSQL_PASSWORD}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:4173}
       ADMIN_IMPORT_TOKEN: ${ADMIN_IMPORT_TOKEN:-}
+      TRACKING_TOKEN_SECRET: ${TRACKING_TOKEN_SECRET:-}   # empty = community submissions are off
+      MODERATOR_TOKEN: ${MODERATOR_TOKEN:-}               # empty = moderation is off
+      RATE_LIMIT_TRUST_FORWARDED_FOR: ${RATE_LIMIT_TRUST_FORWARDED_FOR:-false}
       APP_SEED_ENABLED: "true"          # loads the bundled catalog on first start (idempotent)
       SWAGGER_ENABLED: "true"
     ports:

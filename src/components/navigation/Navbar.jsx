@@ -49,6 +49,9 @@ export default function Navbar() {
               </NavLink>
             </li>
             <li>
+              <NavLink to="/contribute" className={() => linkClass(pathname.startsWith('/contribute'))}>Contribute</NavLink>
+            </li>
+            <li>
               <NavLink to="/explore?saved=1" className={() => linkClass(onSaved)}>
                 <Icon name="heart" size={15} />
                 Saved

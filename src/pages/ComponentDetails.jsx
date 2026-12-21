@@ -167,6 +167,7 @@ export default function ComponentDetails() {
             <div><dt>Category</dt><dd><Link to={exploreHref({ category: component.category })}>{component.category}</Link></dd></div>
             <div><dt>Author</dt><dd>{component.author}</dd></div>
             <div><dt>License</dt><dd>{component.license}</dd></div>
+            {component.version && <div><dt>Version</dt><dd>v{component.version} · <Link to={`/components/${component.slug}/versions`}>Version history</Link></dd></div>}
             <div><dt>Added</dt><dd><time dateTime={component.createdAt}>{formatDate(component.createdAt)}</time></dd></div>
             <div>
               <dt>Frameworks</dt>

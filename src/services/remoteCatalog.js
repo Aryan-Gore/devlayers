@@ -39,6 +39,7 @@ export function normalizeComponent(raw) {
     featured: Boolean(raw.featured),
     popularity: Number(raw.popularity) || 0,
     createdAt: raw.createdAt,
+    version: raw.version ?? null,
     source: 'remote',
     code: {
       html: code.html ?? '',

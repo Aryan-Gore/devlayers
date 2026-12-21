@@ -14,6 +14,8 @@ import java.util.Optional;
 
 public interface ComponentRepository extends JpaRepository<Component, Long>, JpaSpecificationExecutor<Component> {
 
+    Optional<Component> findBySlug(String slug);
+
     Optional<Component> findBySlugAndStatus(String slug, ComponentStatus status);
 
     boolean existsBySlug(String slug);

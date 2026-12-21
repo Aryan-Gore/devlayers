@@ -4,6 +4,7 @@ import com.componentlibrary.dto.request.ImportRequest;
 import com.componentlibrary.importer.ImportMode;
 import com.componentlibrary.importer.ImportService;
 import com.componentlibrary.repository.ComponentRepository;
+import com.componentlibrary.repository.ComponentSubmissionRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,11 +28,13 @@ public abstract class ApiTestSupport {
     @Autowired protected MockMvc mvc;
     @Autowired protected ObjectMapper json;
     @Autowired protected ComponentRepository components;
+    @Autowired protected ComponentSubmissionRepository submissionRepository;
     @Autowired protected ImportService importService;
     @Autowired protected CacheManager cacheManager;
 
     @BeforeEach
     void resetCatalog() throws Exception {
+        submissionRepository.deleteAll();
         components.deleteAll();
         cacheManager.getCacheNames().forEach(name -> cacheManager.getCache(name).clear());
         try (InputStream in = new ClassPathResource("fixture-components.json").getInputStream()) {

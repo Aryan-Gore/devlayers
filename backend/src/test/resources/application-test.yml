@@ -7,6 +7,15 @@ spring:
     hibernate:
       ddl-auto: none
 app:
+  submissions:
+    token-secret: test-tracking-secret-0123456789-abcdefghij
+  moderation:
+    token: test-moderator-token-0123456789-abcdefghij
+  rate-limit:
+    submit:
+      limit: 1000
+    status:
+      limit: 1000
   admin:
     import-token: test-token
     max-import-bytes: 100000

@@ -22,6 +22,7 @@ public record ComponentResponse(
         String author,
         String license,
         String previewType,
+        String version,
         boolean featured,
         int popularity,
         String createdAt,

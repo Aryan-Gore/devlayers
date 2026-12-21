@@ -38,6 +38,7 @@ public class ComponentMapper {
                 component.getAuthorName(),
                 component.getLicense(),
                 component.getPreviewType(),
+                component.getCurrentVersion(),
                 component.isFeatured(),
                 component.getPopularity(),
                 component.getCreatedAt().atZone(ZoneOffset.UTC).toLocalDate().toString(),

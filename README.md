@@ -319,6 +319,148 @@ Backend suites: `ComponentApiTest` (list, pagination, search, filters, combined 
 - **Frontend:** Vercel/Netlify with `VITE_API_BASE_URL=https://your-api/api/v1` set at build time.
 - Logs go to stdout (the `prod` profile uses a timestamped pattern at INFO).
 
+## Community contributions (Phase 5)
+
+> **Verification status.** The frontend is tested (204 Vitest tests, production build). The Spring Boot code and its
+> JUnit tests were written but have **not been compiled or run** in the environment that produced them (no Maven
+> Central, MySQL or Docker there). Run `mvn test` first and fix anything it reports; see "Run it" below.
+
+Developers submit components at `/contribute`; moderators review them at `/moderation`; approved components are
+published to the public catalog with a version history. There are still **no user accounts**.
+
+```
+Contributor ── POST /submissions ──► component_submissions (PENDING, private)   ──► tracking token (shown once)
+Moderator  ── claim ► approve ► publish ──► PublishingService (one transaction) ──► components + component_versions
+Public API (/components, /categories ...) reads ONLY components with status PUBLISHED
+```
+
+### Workflow
+
+`DRAFT → PENDING → UNDER_REVIEW → APPROVED → PUBLISHED`, and `UNDER_REVIEW → REJECTED`.
+Everything else is refused with `409`. DRAFT exists only in the contributor's browser ("Save draft" uses
+localStorage), so the first stored state is PENDING. Rejected and published submissions are final; a rejected
+contributor submits again as a new submission (new token). Each move is one history row (`submission_history`)
+plus an audit log line (`devlayers.audit` logger).
+
+### Database (Flyway `V3__submissions_and_versions.sql`)
+
+```mermaid
+erDiagram
+    categories ||--o{ component_submissions : "category_id"
+    component_submissions ||--|{ submission_code : has
+    component_submissions ||--o{ submission_tags : has
+    component_submissions ||--|{ submission_history : "status changes"
+    component_submissions }o--o| components : "published_component_id"
+    components ||--|{ component_versions : "one row per version"
+```
+
+`component_submissions` (public random `public_id`, never the numeric id; `tracking_token_hash`; `active_slug` is
+unique while a submission is open, so two people cannot hold the same slug even under a race), `submission_code`
+(same VANILLA/REACT layout as `component_code`), `submission_tags`, `submission_history` (append-only; `feedback_public`
+marks what the contributor may see), `component_versions` (code snapshot per version, unique `(component, version)`).
+`components.current_version` is the version shown publicly. The migration gives every existing component version 1.0.0.
+Submissions are deliberately **separate** from the catalog tables: nothing is copied over until publishing.
+
+### API (`/api/v1`)
+
+| Method and path | Access | Purpose |
+| --- | --- | --- |
+| `POST /submissions` | public, rate limited, 1 MB cap | Create a submission; returns `{id, trackingToken, ...}` once |
+| `GET /submissions/{id}`, `/status`, `/history` | `id` + header `X-Tracking-Token` | Contributor view; no code, no moderator-only notes |
+| `GET /moderation/submissions` | `X-Moderator-Token` | Queue: `status, category, search, sort(submittedAt,updatedAt,name), direction, page, size` |
+| `GET /moderation/submissions/counts` | moderator | Count per status |
+| `GET /moderation/submissions/{id}` | moderator | Code, validation problems, warnings, full history |
+| `POST /moderation/submissions/{id}/claim` `approve` `reject` `publish` | moderator | Status moves. `reject` needs `{"reason": "..."}` (5-1000 chars, shown to the contributor); the others accept `{"note": "..."}` (internal) |
+| `GET /components/{slug}/versions`, `/versions/{version}` | public | Version history; one version with its code |
+
+`ComponentResponse` gained a `version` field. Errors keep the usual JSON shape; 429 carries `Retry-After`, 410 means an
+expired tracking token. Swagger UI documents all of it when enabled.
+
+### Validation (server side is authoritative)
+
+The frontend checks the same rules for fast feedback, but the backend re-checks everything with the importer's
+`ImportValidator` plus extra rules: name/slug/description/category/license/preview type, at least one valid tag,
+author name 2-80 characters (not "DevLayers"), HTML required, every listed framework needs code and every code tab needs
+its framework, code at most 60,000 characters per tab, no control or null characters, reserved slugs refused, malformed
+JSON and wrong content types refused, request body at most 1 MB (checked from `Content-Length` **before** parsing; chunked
+bodies are refused). Duplicate detection: slug already public, slug already in an open submission, identical code already
+submitted or published (SHA-256 of the normalized code). Clients cannot choose status, popularity, featured or dates.
+Submitted code is stored as inert text; the server never executes it, and previews run only in the sandboxed iframe.
+
+### Tracking tokens (no accounts)
+
+256 random bits (`dlt_...`), shown once on the confirmation page, never stored: only an **HMAC-SHA256** keyed with
+`TRACKING_TOKEN_SECRET` is saved, and it is compared in constant time. Lookups need the random submission id *and* the
+token; an unknown id and a wrong token both answer `404`. Tokens expire after 90 days (`410`). Status lookups are
+rate limited. **Anyone holding the token and id can see that submission's status**, so treat it like a password; there is
+no recovery if it is lost. With no `TRACKING_TOKEN_SECRET` the whole feature is off (404).
+
+### Moderation security: what it is and is not
+
+Because accounts were deferred, moderation uses **one shared secret** (`MODERATOR_TOKEN`, at least 32 characters, from
+the environment, never in source control) sent in `X-Moderator-Token` and checked in an interceptor *before* any body is
+read. With no secret the area answers 404. Repeated wrong tokens from one address are blocked (429). The frontend keeps
+the token in memory only (reload = signed out). Optional `X-Moderator-Name` is an unverified label for the audit log.
+
+Limitations, stated plainly: this is **not user authentication**. Anyone with the secret can do everything a moderator
+can; actions cannot be attributed to a person (the name label is self-declared); secrets cannot be rotated per person or
+revoked individually; a leaked secret means rotating it for everyone. The rate limiter is in memory per instance. The
+moderation pages are a client route, so the **API** is what is protected, not the HTML. Put `/moderation` and
+`/api/v1/moderation/**` behind additional deployment-layer protection (VPN, IP allow-list, basic auth or an identity-aware
+proxy) and terminate TLS. **Migration path:** add accounts and roles (e.g. Spring Security with sessions or JWT), replace
+`ModeratorAccessInterceptor` with role checks, store the real user id in `submission_history.changed_by`, and add a
+contributor id to `component_submissions` so tracking tokens can become "my submissions".
+
+### Publishing and versioning
+
+`PublishingService.publish` runs in **one transaction** under a row lock: it checks the submission is APPROVED, validates
+again, checks slug uniqueness, writes the component with code, tags and frameworks, creates the version row, then marks
+the submission PUBLISHED with a timestamp and history. Any failure rolls everything back, the submission stays APPROVED
+and can be retried; the failed attempt is recorded in the history (separate transaction), and the catalog caches are
+cleared only after a successful commit. A first publication is version `1.0.0`. A submission with `updatesSlug` proposes a
+new version: the existing code is first preserved as a version, the live component is updated in place (the original
+author is kept), and a new `MAJOR.MINOR.PATCH` row is added (`versionBump`, default minor, plus a required description).
+Version rows are only ever inserted, never updated, and `(component, version)` is unique, so an old version cannot be
+overwritten. Anyone can read the history at `/components/:slug/versions`.
+
+### Performance
+
+Queue paging, filtering, search and sorting run in the database (`SubmissionSpecifications`); rows are lightweight (no
+code); code is loaded only for the single-submission view; tag collections use batch fetching (no N+1); indexes on
+`(status, submitted_at)`, category, slug and content hash. Public component and version reads are cached and all caches are
+cleared after publishing. Search pages are not cached.
+
+### Configuration
+
+| Variable | Meaning |
+| --- | --- |
+| `TRACKING_TOKEN_SECRET` | Secret (>= 32 chars) hashing tracking tokens. Empty = submissions off. Changing it invalidates existing tokens |
+| `MODERATOR_TOKEN` | Secret (>= 32 chars) for `/moderation`. Empty = moderation off |
+| `TRACKING_TOKEN_TTL_DAYS` | Token lifetime, default 90 |
+| `RATE_LIMIT_SUBMIT_LIMIT` / `RATE_LIMIT_STATUS_LIMIT` | Per address: 5 submissions per hour, 30 status lookups per 10 minutes |
+| `RATE_LIMIT_TRUST_FORWARDED_FOR` | `true` only behind a trusted proxy that overwrites `X-Forwarded-For` |
+| `CORS_ALLOWED_ORIGINS` | Must include the frontend origin (submissions and moderation allow GET/POST from it) |
+
+Generate secrets with `openssl rand -base64 48`. Never commit them. If your host has no secret manager, put them in
+the host's environment settings or an untracked `.env`, and say so in your runbook; do not hard-code them.
+Logs go to stdout; audit lines have the form `moderation.publish id=... slug=... by=...`.
+
+### Tests
+
+Backend (JUnit, MockMvc on H2 in MySQL mode): `SubmissionApiTest` (validation, duplicates, limits, tokens, expiry),
+`ModerationWorkflowTest` (access, queue, full submit -> publish journey, rejection, illegal transitions, update ->
+version 1.1.0 with old code intact), `SubmissionRollbackTest` (failure mid-publish rolls back and is retryable),
+`RateLimitApiTest`, `SubmissionDisabledAndLimitsTest`, and unit tests for the status machine, SemVer, tokens, rate
+limiter, validator and code hashing. Frontend: `src/tests/community.test.jsx` (22 tests).
+
+### Remaining limitations
+
+No accounts, per-user moderation or contributor profiles; one shared moderator secret; in-memory rate limiting per
+instance (add a gateway limit); a lost tracking token cannot be recovered; identical-code detection compares against
+submissions and versions published after this migration (baseline versions created by the migration have no hash);
+update submissions are reviewed by moderators but anyone may propose them for any component; no e-mail notifications;
+the code editor has no linting beyond the live preview; reviewing React code is reading only (it is never executed).
+
 ## Install and run
 
 ```powershell
@@ -353,4 +495,4 @@ Netlify works too: `netlify.toml` and `public/_redirects` provide the SPA fallba
 
 ## Roadmap (not started)
 
-Phase 5 and beyond: accounts and synced favorites, community submissions, reviews, admin moderation. User accounts are deliberately not part of Phase 4.
+Accounts and roles (to replace the shared moderator secret), synced favorites, reviews. Community submissions and moderation exist since Phase 5, without accounts.
