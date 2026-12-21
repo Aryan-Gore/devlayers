@@ -4,6 +4,7 @@ import com.componentlibrary.submission.VersionService;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.util.AopTestUtils;
 
 import static org.hamcrest.Matchers.hasItem;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -27,13 +28,16 @@ class SubmissionRollbackTest extends SubmissionSupport {
         moderate(id, "claim", null).andExpect(status().isOk());
         moderate(id, "approve", null).andExpect(status().isOk());
 
+        // The bean is a transactional proxy around the spy; stub the spy itself, or the stubbing call would run
+        // through the proxy (and its MANDATORY transaction) instead of being recorded.
+        VersionService spy = AopTestUtils.getUltimateTargetObject(versionService);
         doThrow(new IllegalStateException("simulated failure while writing the version"))
-                .when(versionService).recordInitial(any(), any(), any());
+                .when(spy).recordInitial(any(), any(), any());
         try {
             moderate(id, "publish", null).andExpect(status().isInternalServerError())
                     .andExpect(jsonPath("$.message").value("Something went wrong on our side."));
         } finally {
-            reset(versionService);
+            reset(spy);
         }
 
         // nothing public, no orphan component row, submission is still APPROVED and retryable

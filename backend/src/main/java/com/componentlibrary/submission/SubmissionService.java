@@ -56,6 +56,7 @@ public class SubmissionService {
     private final ComponentVersionRepository versions;
     private final TrackingTokenService tokens;
     private final TransactionTemplate transaction;
+    private final TransactionTemplate readOnlyTransaction;
     private final Duration tokenLifetime;
 
     public SubmissionService(SubmissionValidator validator, CategoryRepository categories, ComponentRepository components,
@@ -71,6 +72,8 @@ public class SubmissionService {
         this.versions = versions;
         this.tokens = tokens;
         this.transaction = new TransactionTemplate(transactionManager);
+        this.readOnlyTransaction = new TransactionTemplate(transactionManager);
+        this.readOnlyTransaction.setReadOnly(true);
         this.tokenLifetime = Duration.ofDays(tokenTtlDays);
     }
 
@@ -83,7 +86,8 @@ public class SubmissionService {
         NormalizedComponent value = validated.value();
         String contentHash = CodeHasher.hash(value.html(), value.css(), value.javascript(), value.react());
 
-        checkDuplicates(validated, contentHash);
+        // read-only transaction: the update path reads the published component's (lazy) code rows
+        readOnlyTransaction.executeWithoutResult(status -> checkDuplicates(validated, contentHash));
 
         String token = tokens.generate();
         Instant now = Instant.now();
