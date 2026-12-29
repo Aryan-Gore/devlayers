@@ -249,7 +249,7 @@ class ProfileApiTest extends SubmissionSupport {
         createUser("sue", Role.USER, true, AccountStatus.SUSPENDED);
         createUser("una", Role.USER, false);
 
-        for (String username : new String[]{"nobody", "sue", "una", "a", "x".repeat(40), "bad%20name", "not.valid", "ada.lovelace"}) {
+        for (String username : new String[]{"nobody", "sue", "una", "a", "x".repeat(40), "bad name", "not.valid", "ada.lovelace"}) {
             mvcGetPublic(username).andExpect(status().isNotFound()).andExpect(jsonPath("$.message").value("User not found"));
         }
     }

@@ -258,7 +258,7 @@ class DashboardApiTest extends SubmissionSupport {
         postAs(FAVORITES + "/no-such-component", annToken, null).andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Component not found"));
         postAs(FAVORITES + "/not.valid", annToken, null).andExpect(status().isNotFound());
-        postAs(FAVORITES + "/%20", annToken, null).andExpect(status().isNotFound());
+        postAs(FAVORITES + "/ ", annToken, null).andExpect(status().isNotFound());
         // a component's slug is not its public id
         postAs(FAVORITES + "/primary-button", annToken, null).andExpect(status().isNotFound());
 

@@ -82,7 +82,7 @@ class AdminUserApiTest extends SubmissionSupport {
         assertThat(usernames(read(getAs(USERS + "?search=SEARCHable", rootToken)))).containsExactly("searchable");
         assertThat(usernames(read(getAs(USERS + "?search=someone-else@example", rootToken)))).containsExactly("someone-else");
         // every term must match (here against the full name "Searchable Tester")
-        assertThat(usernames(read(getAs(USERS + "?search=tester%20searchable", rootToken)))).containsExactly("searchable");
+        assertThat(usernames(read(getAs(USERS + "?search=tester searchable", rootToken)))).containsExactly("searchable");
         assertThat(usernames(read(getAs(USERS + "?search=nobody-has-this", rootToken)))).isEmpty();
     }
 

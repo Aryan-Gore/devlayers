@@ -6,6 +6,7 @@ import com.componentlibrary.security.TrackingTokenService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
@@ -25,6 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class LegacySubmissionTest extends SubmissionSupport {
 
     @Autowired TrackingTokenService tokens;
+    @Autowired JdbcTemplate jdbc;
 
     private String adaToken;
     private String bobToken;
@@ -47,9 +49,12 @@ class LegacySubmissionTest extends SubmissionSupport {
         ComponentSubmission stored = submissionRepository.findByPublicId(id).orElseThrow();
         stored.setOwner(null);
         stored.setLegacyUnclaimed(true);
-        stored.setTrackingTokenHash(tokens.hash(raw));
         stored.setTrackingExpiresAt(expires);
         submissionRepository.saveAndFlush(stored);
+        // the hash column is insert-only in the entity (nothing in the app may change it), so a Phase 5 row is
+        // reproduced with SQL
+        jdbc.update("update component_submissions set tracking_token_hash = ? where public_id = ?",
+                tokens.hash(raw), id);
         return new Legacy(id, raw);
     }
 

@@ -136,7 +136,7 @@ class AuthorizationMatrixTest extends AccountTestSupport {
                 .andExpect(jsonPath("$.message").value("You do not have permission to do that."));
         sendAs(HttpMethod.GET, API + "/admin/users", null, null).andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401))
-                .andExpect(jsonPath("$.message").value("Authentication is required."));
+                .andExpect(jsonPath("$.message").value("Authentication is required, or your session has expired."));
     }
 
     @Test

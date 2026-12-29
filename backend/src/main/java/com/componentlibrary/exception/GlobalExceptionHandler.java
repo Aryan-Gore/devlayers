@@ -68,7 +68,7 @@ public class GlobalExceptionHandler {
                 org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
         if (caller == null || caller instanceof org.springframework.security.authentication.AnonymousAuthenticationToken) {
             // nobody is signed in: "sign in" (401), not "you may not" (403)
-            return build(HttpStatus.UNAUTHORIZED, "Authentication is required.", request, null);
+            return build(HttpStatus.UNAUTHORIZED, "Authentication is required, or your session has expired.", request, null);
         }
         return build(HttpStatus.FORBIDDEN, "You do not have permission to do that.", request, null);
     }
@@ -76,7 +76,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(org.springframework.security.core.AuthenticationException.class)
     public ResponseEntity<ErrorResponse> notAuthenticated(org.springframework.security.core.AuthenticationException ex,
                                                           HttpServletRequest request) {
-        return build(HttpStatus.UNAUTHORIZED, "Authentication is required.", request, null);
+        return build(HttpStatus.UNAUTHORIZED, "Authentication is required, or your session has expired.", request, null);
     }
 
     @ExceptionHandler(UnauthorizedException.class)
