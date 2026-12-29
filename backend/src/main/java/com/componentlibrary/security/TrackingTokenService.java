@@ -14,9 +14,12 @@ import java.util.HexFormat;
 import java.util.regex.Pattern;
 
 /**
- * Tracking tokens: 256 random bits from SecureRandom, shown to the submitter once. Only an HMAC-SHA256 of the
- * token (keyed with TRACKING_TOKEN_SECRET, which is never in source control) is stored, so a database leak
- * does not reveal usable tokens. With no secret configured the whole submission feature is switched off.
+ * LEGACY tracking tokens. Before Phase 6 an anonymous contributor received a token (256 random bits from
+ * SecureRandom, shown once) that was the only proof of ownership of a submission. Submissions are now owned by
+ * accounts, so no new token is issued; this class only lets the holder of an old token (a) keep reading a
+ * pre-accounts submission and (b) link it to an account (POST /submissions/{id}/claim-legacy). Only an
+ * HMAC-SHA256 of the token (keyed with TRACKING_TOKEN_SECRET, never in source control) is stored. Without a
+ * secret configured, legacy tokens simply stop working: nothing else depends on it.
  */
 @Service
 public class TrackingTokenService {

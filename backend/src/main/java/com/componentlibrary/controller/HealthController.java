@@ -26,7 +26,7 @@ public class HealthController {
     private final JdbcTemplate jdbc;
     private final String version;
 
-    public HealthController(JdbcTemplate jdbc, @Value("${info.app.version:0.4.0}") String version) {
+    public HealthController(JdbcTemplate jdbc, @Value("${info.app.version:0.6.0}") String version) {
         this.jdbc = jdbc;
         this.version = version;
     }

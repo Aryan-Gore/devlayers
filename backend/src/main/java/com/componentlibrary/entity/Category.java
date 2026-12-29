@@ -29,6 +29,10 @@ public class Category {
     @Column(name = "description", length = 255)
     private String description;
 
+    /** Disabled categories are hidden from the public list and from new submissions; their components stay visible. */
+    @Column(name = "enabled", nullable = false)
+    private boolean enabled = true;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -46,5 +50,7 @@ public class Category {
     public void setSlug(String slug) { this.slug = slug; }
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+    public boolean isEnabled() { return enabled; }
+    public void setEnabled(boolean enabled) { this.enabled = enabled; }
     public Instant getCreatedAt() { return createdAt; }
 }

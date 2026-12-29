@@ -329,19 +329,23 @@ class ComponentApiTest extends ApiTestSupport {
 
     @Test
     void thePublicApiHasNoWriteEndpoints() throws Exception {
+        // Deny-by-default security: an anonymous write never reaches a controller (it is refused with 401),
+        // and there is no write route behind it for anybody anyway.
         mvc.perform(post(API + "/components").contentType("application/json").content("{}"))
-                .andExpect(status().isMethodNotAllowed());
+                .andExpect(status().isUnauthorized());
         mvc.perform(put(API + "/components/glass-card").contentType("application/json").content("{}"))
-                .andExpect(status().isMethodNotAllowed());
-        mvc.perform(delete(API + "/components/glass-card")).andExpect(status().isMethodNotAllowed());
+                .andExpect(status().isUnauthorized());
+        mvc.perform(delete(API + "/components/glass-card")).andExpect(status().isUnauthorized());
         mvc.perform(get(API + "/components/glass-card")).andExpect(status().isOk());
     }
 
     @Test
-    void unknownRoutesReturnTheStandardNotFoundBody() throws Exception {
+    void unknownRoutesAreRefusedByDefaultWithTheStandardErrorBody() throws Exception {
+        // Only URLs that are listed in SecurityConfig are reachable; everything else is denied, so an anonymous
+        // caller cannot even tell which routes exist.
         mvc.perform(get(API + "/nothing-here"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
                 .andExpect(jsonPath("$.message", not("")));
     }
 }

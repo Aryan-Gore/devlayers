@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import Logo from '../common/Logo';
 import ThemeToggle from '../common/ThemeToggle';
 import Icon from '../common/Icon';
+import AccountMenu from './AccountMenu';
+import useAuth from '../../hooks/useAuth';
 import { useFavoriteIds } from '../../hooks/useFavorites';
+import { accountLinks } from '../../utils/routeGuards';
 import './Navbar.css';
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const { pathname, search } = useLocation();
+  const { user, isAuthenticated, isLoading, apiAvailable } = useAuth();
   const savedCount = useFavoriteIds().length;
   const onSaved = pathname === '/explore' && new URLSearchParams(search).get('saved') === '1';
 
@@ -58,11 +62,25 @@ export default function Navbar() {
                 {savedCount > 0 && <span className="navbar__count" aria-label={`${savedCount} saved`}>{savedCount}</span>}
               </NavLink>
             </li>
+            {isAuthenticated && accountLinks(user).map((link) => (
+              <li key={link.to}>
+                <NavLink to={link.to} className={() => linkClass(pathname === link.to || pathname.startsWith(`${link.to}/`))}>
+                  {link.label}
+                </NavLink>
+              </li>
+            ))}
           </ul>
         </nav>
 
         <div className="navbar__actions">
           <ThemeToggle />
+          {isAuthenticated && <AccountMenu />}
+          {!isAuthenticated && !isLoading && apiAvailable && (
+            <div className="navbar__auth">
+              <Link to="/login" className="btn btn--secondary btn--sm">Log in</Link>
+              <Link to="/register" className="btn btn--primary btn--sm">Register</Link>
+            </div>
+          )}
           <button
             type="button"
             className="navbar__menu-btn"

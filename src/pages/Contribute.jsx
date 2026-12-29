@@ -1,6 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Seo from '../components/common/Seo';
+import StateMessage from '../components/common/StateMessage';
+import ErrorState from '../components/account/ErrorState';
+import VerifyEmailBanner from '../components/auth/VerifyEmailBanner';
 import CodeEditor from '../components/studio/CodeEditor';
 import LivePreview from '../components/studio/LivePreview';
 import { CATEGORY_NAMES } from '../data/categories';
@@ -9,9 +12,13 @@ import { PREVIEW_TYPES } from '../data/previewProfiles';
 import { LICENSES, LIMITS, emptyDraft, parseTags, slugify, validateDraft } from '../utils/componentValidator';
 import { downloadJson } from '../utils/componentExporter';
 import { loadBuiltinIdentities } from '../services/localComponentService';
-import { buildSubmissionPayload, canSubmit, createSubmission, describeSubmissionError, isSubmissionsDisabled } from '../services/submissionService';
+import {
+  buildSubmissionPayload, canSubmit, createSubmission, describeSubmissionError, getMySubmission, resubmitSubmission,
+  submissionToDraft, updateSubmission,
+} from '../services/submissionService';
 import { useToast } from '../context/ToastContext';
 import useAsync from '../hooks/useAsync';
+import useAuth from '../hooks/useAuth';
 import useUnsavedChanges from '../hooks/useUnsavedChanges';
 import '../components/studio/ComponentForm.css';
 import './Community.css';
@@ -21,9 +28,12 @@ const BUMPS = ['major', 'minor', 'patch'];
 
 export const emptyContribution = () => ({ ...emptyDraft(), author: '', updatesSlug: '', versionBump: 'minor', versionDescription: '' });
 
-export function loadContributionDraft() {
+/** Edits to an existing submission are kept apart from the draft of a new one. */
+export const editDraftKey = (id) => `${DRAFT_KEY}:edit:${id}`;
+
+export function loadContributionDraft(key = DRAFT_KEY) {
   try {
-    const raw = window.localStorage.getItem(DRAFT_KEY);
+    const raw = window.localStorage.getItem(key);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || typeof parsed.name !== 'string') return null;
@@ -33,17 +43,17 @@ export function loadContributionDraft() {
   }
 }
 
-function storeDraft(draft) {
+function storeDraft(draft, key = DRAFT_KEY) {
   try {
-    window.localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    window.localStorage.setItem(key, JSON.stringify(draft));
     return true;
   } catch {
     return false;
   }
 }
 
-function clearDraft() {
-  try { window.localStorage.removeItem(DRAFT_KEY); } catch { /* nothing to clear */ }
+function clearDraft(key = DRAFT_KEY) {
+  try { window.localStorage.removeItem(key); } catch { /* nothing to clear */ }
 }
 
 /** Studio rules plus what only a public submission needs. Pure. */
@@ -51,9 +61,9 @@ export function validateContribution(draft, takenSlugs) {
   const updating = draft.updatesSlug.trim() !== '';
   const result = validateDraft(draft, { takenSlugs: updating ? new Map() : takenSlugs });
   const errors = { ...result.errors };
+  // Optional: left empty, the server shows the account's full name.
   const author = draft.author.trim();
-  if (!author) errors.author = 'Enter the name you want shown as the author.';
-  else if (author.length < 2 || author.length > 80) errors.author = 'The author name must be 2 to 80 characters.';
+  if (author && (author.length < 2 || author.length > 80)) errors.author = 'The author name must be 2 to 80 characters.';
   else if (author.toLowerCase() === 'devlayers') errors.author = '"DevLayers" is reserved for official components.';
   if (updating) {
     if (draft.slug !== draft.updatesSlug.trim()) errors.slug = 'When updating, the slug must equal the slug of the component you are updating.';
@@ -77,16 +87,23 @@ function Field({ id, label, error, hint, counter, children }) {
   );
 }
 
-export default function Contribute() {
+/**
+ * The submission form, for both a new component (mode 'create') and changes to one of your own submissions that
+ * is still open for editing (mode 'edit'). The form never asks who you are: the server links the submission to
+ * the account you are signed in with. The author name is only a display label.
+ */
+function ContributionForm({ mode, submissionId, canResubmit = false, initial, restored }) {
   const navigate = useNavigate();
   const toast = useToast();
-  const restored = useMemo(() => loadContributionDraft(), []);
-  const [draft, setDraft] = useState(restored ?? emptyContribution());
-  const [slugTouched, setSlugTouched] = useState(Boolean(restored?.slug));
+  const { user } = useAuth();
+  const editing = mode === 'edit';
+  const storageKey = editing ? editDraftKey(submissionId) : DRAFT_KEY;
+  const [draft, setDraft] = useState(initial);
+  const [slugTouched, setSlugTouched] = useState(Boolean(initial.slug));
   const [shown, setShown] = useState(false);          // show all validation messages
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState(null);       // { message, details, field }
-  const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(restored ?? emptyContribution()));
+  const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(initial));
   const [submitted, setSubmitted] = useState(false);
   const summaryRef = useRef(null);
 
@@ -110,7 +127,7 @@ export default function Contribute() {
   };
 
   const saveDraft = () => {
-    if (storeDraft(draft)) {
+    if (storeDraft(draft, storageKey)) {
       setSavedSnapshot(JSON.stringify(draft));
       toast.show('Draft saved in this browser only.', { type: 'success' });
     } else {
@@ -131,7 +148,7 @@ export default function Contribute() {
 
   const discard = () => {
     if (!window.confirm('Discard this draft and start again?')) return;
-    clearDraft();
+    clearDraft(storageKey);
     const fresh = emptyContribution();
     setDraft(fresh);
     setSlugTouched(false);
@@ -140,8 +157,7 @@ export default function Contribute() {
     setSavedSnapshot(JSON.stringify(fresh));
   };
 
-  const submit = async (event) => {
-    event.preventDefault();
+  const send = async ({ resubmit = false } = {}) => {
     setShown(true);
     if (!validation.valid) {
       requestAnimationFrame(() => summaryRef.current?.focus());
@@ -149,46 +165,73 @@ export default function Contribute() {
     }
     setSaving(true);
     setFailure(null);
+    // Keep a copy in this browser until the server has the work: if the session ends meanwhile, the page reloads
+    // after signing in again with everything still here.
+    storeDraft(draft, storageKey);
+    let saved = false;
     try {
-      const created = await createSubmission(draft);
-      clearDraft();
-      setSubmitted(true);
-      navigate('/submissions/confirmation', { state: { submission: created } });
+      if (editing) {
+        await updateSubmission(submissionId, draft);
+        saved = true;
+        if (resubmit) await resubmitSubmission(submissionId);
+        clearDraft(storageKey);
+        setSubmitted(true);
+        toast.show(resubmit ? 'Saved and sent back for review.' : 'Your changes were saved.', { type: 'success' });
+        navigate(`/dashboard/submissions/${encodeURIComponent(submissionId)}`);
+      } else {
+        const created = await createSubmission(draft);
+        clearDraft(storageKey);
+        setSubmitted(true);
+        navigate('/submissions/confirmation', { state: { submission: created } });
+      }
     } catch (error) {
-      setFailure(isSubmissionsDisabled(error)
-        ? { message: 'Community submissions are not enabled on this server.' }
-        : describeSubmissionError(error));
+      const described = describeSubmissionError(error);
+      if (saved) {
+        clearDraft(storageKey);
+        setFailure({ ...described, message: `Your changes were saved, but the submission could not be sent back for review: ${described.message}` });
+      } else {
+        setFailure(described);
+      }
       requestAnimationFrame(() => summaryRef.current?.focus());
     } finally {
       setSaving(false);
     }
   };
 
+  const submit = (event) => {
+    event.preventDefault();
+    return send({ resubmit: false });
+  };
+
   const fieldProps = (id, field) => ({ id, className: 'input', 'aria-invalid': errors[field] ? true : undefined, 'aria-describedby': errors[field] ? `${id}-error` : undefined });
   const tags = parseTags(draft.tags);
   const apiReady = canSubmit();
+  const verified = Boolean(user?.emailVerified);
+  const blocked = saving || !apiReady || !verified;
 
   return (
     <div className="container community">
-      <Seo title="Contribute a component" description="Submit a reusable component to DevLayers for review." path="/contribute" />
+      <Seo title={editing ? 'Edit your submission' : 'Contribute a component'} description="Submit a reusable component to DevLayers for review." path="/contribute" noindex={editing} />
       <header className="community__head">
-        <h1 className="community__title">Contribute a component</h1>
+        <h1 className="community__title">{editing ? 'Edit your submission' : 'Contribute a component'}</h1>
         <p className="community__lead">
-          Build it, preview it live, and submit it for review. A moderator checks every submission; nothing is
-          public until it is approved and published. Already have a tracking token? <Link to="/submissions/status">Check a submission</Link>.
+          {editing
+            ? 'Change anything below and save. If a moderator asked for changes, use “Save and resubmit” to send it back for review.'
+            : 'Build it, preview it live, and submit it for review. A moderator checks every submission; nothing is public until it is approved and published. You can follow each submission from your dashboard.'}
         </p>
       </header>
 
+      <VerifyEmailBanner />
       <p className="community__notice">
-        There are no accounts yet. The author name is only a display label and is <strong>not verified</strong>. When you submit you get a
-        tracking token; save it, because it is shown once and cannot be recovered.
+        You are signed in as <strong>{user?.fullName}</strong> (@{user?.username}). This submission is linked to your account. The author name
+        below is only a display label{editing ? '' : ': leave it empty to use your full name'}.
       </p>
       {!apiReady && (
         <p className="community__notice community__notice--warn" role="status">
           Submitting needs the DevLayers API (set VITE_API_BASE_URL). You can still write, preview, validate, save a draft and export JSON.
         </p>
       )}
-      {restored && <p className="community__notice" role="status">Your saved draft was restored.</p>}
+      {restored && <p className="community__notice" role="status">{editing ? 'Your unsaved edits were restored.' : 'Your saved draft was restored.'}</p>}
 
       <form className="studioform" onSubmit={submit} noValidate>
         {(problems.length > 0 || failure) && (
@@ -239,8 +282,8 @@ export default function Contribute() {
             </Field>
           </div>
           <div className="studioform__grid">
-            <Field id="c-author" label="Author display name" error={errors.author} hint="Shown publicly. Not verified.">
-              <input {...fieldProps('c-author', 'author')} value={draft.author} autoComplete="off" maxLength={80} onChange={(e) => update({ author: e.target.value })} required />
+            <Field id="c-author" label="Author display name (optional)" error={errors.author} hint="Shown publicly. Empty = your full name. It is a label, not proof of identity.">
+              <input {...fieldProps('c-author', 'author')} value={draft.author} autoComplete="off" maxLength={80} onChange={(e) => update({ author: e.target.value })} />
             </Field>
             <Field id="c-tags" label="Tags" error={errors.tags} hint="Separate tags with commas, e.g. glass, modern.">
               <input {...fieldProps('c-tags', 'tags')} value={draft.tags} autoComplete="off" onChange={(e) => update({ tags: e.target.value })} />
@@ -260,7 +303,7 @@ export default function Contribute() {
             {errors.frameworks && <p className="field__error">{errors.frameworks}</p>}
           </fieldset>
 
-          <details className="community__update">
+          <details className="community__update" open={Boolean(draft.updatesSlug)}>
             <summary>This is a new version of an existing component</summary>
             <div className="studioform__grid">
               <Field id="c-updates" label="Slug of the component to update" hint="Leave empty for a brand-new component.">
@@ -288,16 +331,70 @@ export default function Contribute() {
           </div>
         </div>
 
+        {!verified && apiReady && (
+          <p className="community__notice community__notice--warn" role="status">
+            Verify your email address to submit. You can keep working and save a draft in the meantime.
+          </p>
+        )}
         <div className="community__actions">
-          <button type="button" className="btn btn--secondary" onClick={discard}>Discard draft</button>
-          <button type="button" className="btn btn--secondary" onClick={saveDraft}>Save draft</button>
+          {editing
+            ? <Link className="btn btn--secondary" to={`/dashboard/submissions/${encodeURIComponent(submissionId)}`}>Cancel</Link>
+            : <button type="button" className="btn btn--secondary" onClick={discard}>Discard draft</button>}
+          {!editing && <button type="button" className="btn btn--secondary" onClick={saveDraft}>Save draft</button>}
           <button type="button" className="btn btn--secondary" onClick={validate}>Validate</button>
           <button type="button" className="btn btn--secondary" onClick={exportJson}>Export JSON</button>
-          <button type="submit" className="btn btn--primary" disabled={saving || !apiReady} aria-busy={saving || undefined}>
-            {saving ? 'Submitting…' : 'Submit for review'}
+          <button type="submit" className={'btn ' + (editing && canResubmit ? 'btn--secondary' : 'btn--primary')} disabled={blocked} aria-busy={saving || undefined}>
+            {saving ? 'Saving…' : editing ? 'Save changes' : 'Submit for review'}
           </button>
+          {editing && canResubmit && (
+            <button type="button" className="btn btn--primary" disabled={blocked} onClick={() => send({ resubmit: true })}>
+              {saving ? 'Saving…' : 'Save and resubmit'}
+            </button>
+          )}
         </div>
       </form>
     </div>
   );
+}
+
+/** Loads one of your own submissions for editing. Only the owner can: the server answers 404 for anyone else. */
+function EditContribution({ id }) {
+  const state = useAsync(() => getMySubmission(id), [id]);
+  const restored = useMemo(() => loadContributionDraft(editDraftKey(id)), [id]);
+
+  if (state.isInitialLoading) {
+    return <div className="container community"><div className="skeleton" style={{ height: 320 }} aria-busy="true" aria-label="Loading submission" /></div>;
+  }
+  if (state.status === 'error') {
+    return (
+      <div className="container community">
+        {state.error?.status === 404
+          ? <StateMessage icon="searchX" title="Submission not found" description="It does not exist, or it belongs to another account."
+              actions={[{ label: 'My submissions', to: '/dashboard/submissions', variant: 'primary' }]} />
+          : <ErrorState error={state.error} retry={state.retry} title="We could not load this submission" />}
+      </div>
+    );
+  }
+  const submission = state.data;
+  if (!submission.canEdit) {
+    return (
+      <div className="container community">
+        <StateMessage icon="shield" title="This submission can no longer be edited"
+          description="Only submissions that are pending or that need changes can be edited."
+          actions={[{ label: 'View the submission', to: `/dashboard/submissions/${encodeURIComponent(id)}`, variant: 'primary' }]} />
+      </div>
+    );
+  }
+  return (
+    <ContributionForm key={id} mode="edit" submissionId={id} canResubmit={Boolean(submission.canResubmit)}
+      initial={restored ?? submissionToDraft(submission)} restored={Boolean(restored)} />
+  );
+}
+
+export default function Contribute() {
+  const [params] = useSearchParams();
+  const editId = params.get('edit');
+  const restored = useMemo(() => (editId ? null : loadContributionDraft()), [editId]);
+  if (editId) return <EditContribution id={editId} />;
+  return <ContributionForm key="new" mode="create" initial={restored ?? emptyContribution()} restored={Boolean(restored)} />;
 }

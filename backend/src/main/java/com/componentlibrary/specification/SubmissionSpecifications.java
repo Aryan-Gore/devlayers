@@ -20,6 +20,15 @@ public final class SubmissionSpecifications {
         return (root, query, cb) -> cb.equal(root.get("status"), status);
     }
 
+    public static Specification<ComponentSubmission> hasStatusIn(java.util.Collection<SubmissionStatus> statuses) {
+        return (root, query, cb) -> root.get("status").in(statuses);
+    }
+
+    /** Only the submissions of one account (a contributor's own dashboard). */
+    public static Specification<ComponentSubmission> ownedBy(Long userId) {
+        return (root, query, cb) -> cb.equal(root.get("owner").get("id"), userId);
+    }
+
     /** Matches the category by name or slug, ignoring case. */
     public static Specification<ComponentSubmission> inCategory(String category) {
         String value = category.toLowerCase(Locale.ROOT);

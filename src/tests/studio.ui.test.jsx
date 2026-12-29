@@ -402,7 +402,6 @@ describe('Explore and Details integration', () => {
 
   it('searches, filters and sorts local components', async () => {
     await seed({ name: 'Zebra Glow Card', slug: 'zebra-glow-card', category: 'Cards', tags: 'zebra-stripes' });
-    const user = userEvent.setup();
     renderApp('/explore?search=zebra');
     const card = await screen.findByRole('link', { name: 'View details for Zebra Glow Card' });
     expect(within(card.closest('article')).getByText('Local')).toBeInTheDocument();

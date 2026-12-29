@@ -25,7 +25,25 @@ public interface ComponentSubmissionRepository
 
     boolean existsByActiveSlug(String activeSlug);
 
+    long countByCategory_Id(Long categoryId);
+
+    long countByOwner_IdAndStatus(Long ownerId, SubmissionStatus status);
+
+    @Query("select s.status as name, count(s) as total from ComponentSubmission s where s.owner.id = :ownerId group by s.status")
+    List<StatusCount> countByStatusForOwner(@Param("ownerId") Long ownerId);
+
+    /** A contributor's published work, newest first (public profile). */
+    @Query("select s from ComponentSubmission s where s.owner.id = :ownerId "
+            + "and s.status = com.componentlibrary.entity.SubmissionStatus.PUBLISHED and s.publishedComponent is not null "
+            + "order by s.publishedAt desc, s.id desc")
+    List<ComponentSubmission> findPublishedByOwner(@Param("ownerId") Long ownerId, org.springframework.data.domain.Pageable pageable);
+
     boolean existsByContentHashAndStatusIn(String contentHash, Collection<SubmissionStatus> statuses);
+
+    /** Same, ignoring one submission: used when a contributor edits their own submission. */
+    boolean existsByContentHashAndStatusInAndIdNot(String contentHash, Collection<SubmissionStatus> statuses, Long id);
+
+    long countByOwner_Id(Long ownerId);
 
     @Query("select s.status as name, count(s) as total from ComponentSubmission s group by s.status")
     List<StatusCount> countByStatus();

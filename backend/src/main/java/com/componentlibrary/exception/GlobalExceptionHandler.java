@@ -44,7 +44,39 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DuplicateResourceException.class)
     public ResponseEntity<ErrorResponse> duplicate(DuplicateResourceException ex, HttpServletRequest request) {
+        return build(HttpStatus.CONFLICT, ex.getMessage(), request, ex.getDetails().isEmpty() ? null : ex.getDetails());
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ErrorResponse> conflict(ConflictException ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, ex.getMessage(), request, null);
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    public ResponseEntity<ErrorResponse> forbidden(ForbiddenException ex, HttpServletRequest request) {
+        return build(HttpStatus.FORBIDDEN, ex.getMessage(), request, null);
+    }
+
+    /**
+     * Thrown by @PreAuthorize (method security) inside a controller. Without these two handlers the catch-all
+     * below would turn a refused request into a 500.
+     */
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> accessDenied(org.springframework.security.access.AccessDeniedException ex,
+                                                      HttpServletRequest request) {
+        org.springframework.security.core.Authentication caller =
+                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (caller == null || caller instanceof org.springframework.security.authentication.AnonymousAuthenticationToken) {
+            // nobody is signed in: "sign in" (401), not "you may not" (403)
+            return build(HttpStatus.UNAUTHORIZED, "Authentication is required.", request, null);
+        }
+        return build(HttpStatus.FORBIDDEN, "You do not have permission to do that.", request, null);
+    }
+
+    @ExceptionHandler(org.springframework.security.core.AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> notAuthenticated(org.springframework.security.core.AuthenticationException ex,
+                                                          HttpServletRequest request) {
+        return build(HttpStatus.UNAUTHORIZED, "Authentication is required.", request, null);
     }
 
     @ExceptionHandler(UnauthorizedException.class)

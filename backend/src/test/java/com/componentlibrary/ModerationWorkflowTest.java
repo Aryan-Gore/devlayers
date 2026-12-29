@@ -1,82 +1,114 @@
 package com.componentlibrary;
 
+import com.componentlibrary.entity.Role;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.not;
-import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Moderator access, the status machine, rejection, publishing, public visibility and versioning. */
+/** The moderator's side: access, the queue, the status machine, rejection, publishing, visibility and versioning. */
 class ModerationWorkflowTest extends SubmissionSupport {
 
     private static final String INTERNAL_NOTE = "Looks fine, internal only: checked contrast";
 
+    private String adaToken;
+    private String miaToken;       // MODERATOR
+    private String rootToken;      // ADMIN
+    private String bobToken;       // plain USER
+
+    @BeforeEach
+    void people() {
+        adaToken = tokenFor(member("ada"));
+        miaToken = tokenFor(moderator("mia"));
+        rootToken = tokenFor(administrator("root-user"));
+        bobToken = tokenFor(member("bob"));
+    }
+
     // ---------------------------------------------------------------- access
 
     @Test
-    void moderationNeedsTheModeratorToken() throws Exception {
-        mvc.perform(get(MODERATION)).andExpect(status().isUnauthorized());
-        mvc.perform(get(MODERATION).header("X-Moderator-Token", "wrong")).andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Invalid or missing moderator token"));
-        mvc.perform(post(MODERATION + "/00000000-0000-0000-0000-000000000000/approve")
-                .contentType("application/json").content("{}")).andExpect(status().isUnauthorized());
-        mvc.perform(moderatorGet(MODERATION)).andExpect(status().isOk());
+    void moderationIsOpenToModeratorsAndAdministratorsOnly() throws Exception {
+        String id = idOf(submitOk(adaToken, submission("access-check")));
+
+        for (String path : new String[]{MODERATION, MODERATION + "/counts", MODERATION + "/" + id}) {
+            getAs(path, null).andExpect(status().isUnauthorized());
+            getAs(path, "not-a-token").andExpect(status().isUnauthorized());
+            getAs(path, bobToken).andExpect(status().isForbidden());
+            getAs(path, adaToken).andExpect(status().isForbidden());      // not even the contributor
+            getAs(path, miaToken).andExpect(status().isOk());
+            getAs(path, rootToken).andExpect(status().isOk());
+        }
+        for (String action : new String[]{"claim", "approve", "reject", "request-changes", "publish"}) {
+            moderate(null, id, action).andExpect(status().isUnauthorized());
+            moderate(bobToken, id, action, reason("a perfectly good reason")).andExpect(status().isForbidden());
+        }
+        getAs(MODERATION + "/" + id, miaToken).andExpect(jsonPath("$.status").value("PENDING"));   // nothing happened
     }
 
     @Test
-    void theAdminImportTokenDoesNotOpenModeration() throws Exception {
-        mvc.perform(get(MODERATION).header("X-Moderator-Token", "test-token")).andExpect(status().isUnauthorized());
+    void theSharedSecretsOfEarlierPhasesOpenNothing() throws Exception {
+        mvc.perform(get(MODERATION).header("X-Moderator-Token", "test-moderator-token-0123456789-abcdefghij"))
+                .andExpect(status().isUnauthorized());
         mvc.perform(get(MODERATION).header("X-Admin-Token", "test-token")).andExpect(status().isUnauthorized());
+        mvc.perform(get(MODERATION).header("X-Moderator-Token", "x").header("Authorization", "Bearer " + bobToken))
+                .andExpect(status().isForbidden());
     }
 
     @Test
-    void moderationActionsRejectOversizedBodies() throws Exception {
-        JsonNode created = submitOk(submission("big-body"));
-        mvc.perform(post(MODERATION + "/" + created.get("id").asText() + "/claim")
-                        .header("X-Moderator-Token", MODERATOR_TOKEN)
-                        .contentType("application/json").content("{\"note\":\"" + "x".repeat(20000) + "\"}"))
+    void moderationActionsRejectOversizedBodiesBeforeReadingThem() throws Exception {
+        String id = idOf(submitOk(adaToken, submission("big-body")));
+
+        postAs(MODERATION + "/" + id + "/claim", miaToken, "{\"note\":\"" + "x".repeat(70_000) + "\"}")
                 .andExpect(status().isPayloadTooLarge());
+        // below the size limit but over the 1000 character rule for notes: an ordinary validation error
+        postAs(MODERATION + "/" + id + "/claim", miaToken, "{\"note\":\"" + "x".repeat(20_000) + "\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.details", hasItem("note: at most 1000 characters")));
+        getAs(MODERATION + "/" + id, miaToken).andExpect(jsonPath("$.status").value("PENDING"));
     }
 
     // ---------------------------------------------------------------- queue
 
     @Test
     void queueIsPaginatedFilteredAndSearchedInTheDatabase() throws Exception {
-        submitOk(submission("queue-alpha"));
-        submitOk(submission("queue-beta"));
+        submitOk(adaToken, submission("queue-alpha"));
+        submitOk(adaToken, submission("queue-beta"));
         ObjectNode other = submission("queue-gamma");
         other.put("category", "Cards");
-        submitOk(other);
+        submitOk(bobToken, other);
 
-        mvc.perform(moderatorGet(MODERATION).param("size", "2"))
+        getAs(MODERATION + "?size=2", miaToken)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data", hasSize(2)))
                 .andExpect(jsonPath("$.pagination.totalItems").value(3))
                 .andExpect(jsonPath("$.pagination.totalPages").value(2))
                 .andExpect(jsonPath("$.pagination.hasNextPage").value(true))
                 .andExpect(jsonPath("$.data[0].code").doesNotExist());      // lightweight rows: no code
-        mvc.perform(moderatorGet(MODERATION).param("category", "Cards"))
+        getAs(MODERATION + "?category=Cards", miaToken)
                 .andExpect(jsonPath("$.pagination.totalItems").value(1))
-                .andExpect(jsonPath("$.data[0].slug").value("queue-gamma"));
-        mvc.perform(moderatorGet(MODERATION).param("search", "beta"))
-                .andExpect(jsonPath("$.pagination.totalItems").value(1));
-        mvc.perform(moderatorGet(MODERATION).param("status", "APPROVED"))
-                .andExpect(jsonPath("$.pagination.totalItems").value(0));
-        mvc.perform(moderatorGet(MODERATION).param("sort", "name").param("direction", "asc"))
-                .andExpect(jsonPath("$.data[0].slug").value("queue-alpha"));
-        mvc.perform(moderatorGet(MODERATION).param("status", "NOPE")).andExpect(status().isBadRequest());
-        mvc.perform(moderatorGet(MODERATION).param("sort", "password")).andExpect(status().isBadRequest());
-        mvc.perform(moderatorGet(MODERATION + "/counts"))
+                .andExpect(jsonPath("$.data[0].slug").value("queue-gamma"))
+                .andExpect(jsonPath("$.data[0].submittedBy").value("bob"))
+                .andExpect(jsonPath("$.data[0].legacy").value(false));
+        getAs(MODERATION + "?search=beta", miaToken).andExpect(jsonPath("$.pagination.totalItems").value(1));
+        getAs(MODERATION + "?status=APPROVED", miaToken).andExpect(jsonPath("$.pagination.totalItems").value(0));
+        getAs(MODERATION + "?status=PENDING,APPROVED", miaToken).andExpect(jsonPath("$.pagination.totalItems").value(3));
+        getAs(MODERATION + "?sort=name&direction=asc", miaToken).andExpect(jsonPath("$.data[0].slug").value("queue-alpha"));
+        getAs(MODERATION + "?status=NOPE", miaToken).andExpect(status().isBadRequest());
+        getAs(MODERATION + "?sort=password", miaToken).andExpect(status().isBadRequest());
+        getAs(MODERATION + "/counts", miaToken)
                 .andExpect(jsonPath("$.byStatus.PENDING").value(3))
+                .andExpect(jsonPath("$.byStatus.CHANGES_REQUESTED").value(0))
                 .andExpect(jsonPath("$.total").value(3));
     }
 
@@ -85,34 +117,41 @@ class ModerationWorkflowTest extends SubmissionSupport {
     @Test
     void submitReviewApprovePublishAndItAppearsPublicly() throws Exception {
         // 1. submit, 2. not public
-        JsonNode created = submitOk(submission("journey-one"));
-        String id = created.get("id").asText();
-        String token = created.get("trackingToken").asText();
+        String id = idOf(submitOk(adaToken, submission("journey-one")));
         mvc.perform(get(API + "/components/journey-one")).andExpect(status().isNotFound());
 
-        // 3. tracking
-        mvc.perform(trackingGet(SUBMISSIONS + "/" + id + "/status", token)).andExpect(jsonPath("$.status").value("PENDING"));
+        // 3. the contributor can follow it
+        getAs(SUBMISSIONS + "/" + id + "/status", adaToken).andExpect(jsonPath("$.status").value("PENDING"));
 
-        // 4-5. moderator sees it, with code and no validation problems
-        mvc.perform(moderatorGet(MODERATION + "/" + id))
+        // 4-5. the moderator sees it, with code, contributor info and no validation problems
+        getAs(MODERATION + "/" + id, miaToken)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PENDING"))
                 .andExpect(jsonPath("$.publiclyVisible").value(false))
                 .andExpect(jsonPath("$.validationProblems", hasSize(0)))
                 .andExpect(jsonPath("$.code.css").value(".journey-one{color:red}"))
-                .andExpect(jsonPath("$.history", hasSize(1)));
+                .andExpect(jsonPath("$.history", hasSize(1)))
+                .andExpect(jsonPath("$.contributor.username").value("ada"))
+                .andExpect(jsonPath("$.contributor.fullName").value("Ada Tester"))
+                .andExpect(jsonPath("$.contributor.submissions").value(1))
+                .andExpect(jsonPath("$.contributor.published").value(0))
+                .andExpect(jsonPath("$.contributor.email").doesNotExist())
+                .andExpect(jsonPath("$.ownSubmission").value(false))
+                .andExpect(jsonPath("$.claimedByMe").value(false));
 
         // 6. claim, approve; still not public
-        moderate(id, "claim", null).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("UNDER_REVIEW"))
-                .andExpect(jsonPath("$.claimedBy").value("moderator:Reviewer One"));
-        moderate(id, "approve", "{\"note\":\"" + INTERNAL_NOTE + "\"}").andExpect(status().isOk())
+        moderate(miaToken, id, "claim").andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UNDER_REVIEW"))
+                .andExpect(jsonPath("$.claimedBy").value("moderator:mia"))
+                .andExpect(jsonPath("$.claimedByMe").value(true));
+        moderate(miaToken, id, "approve", "{\"note\":\"" + INTERNAL_NOTE + "\"}").andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("APPROVED"));
         mvc.perform(get(API + "/components/journey-one")).andExpect(status().isNotFound());
         mvc.perform(get(API + "/components").param("search", "journey-one"))
                 .andExpect(jsonPath("$.pagination.totalItems").value(0));
 
         // 7. publish
-        moderate(id, "publish", null).andExpect(status().isOk())
+        moderate(miaToken, id, "publish").andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("PUBLISHED"))
                 .andExpect(jsonPath("$.componentSlug").value("journey-one"))
                 .andExpect(jsonPath("$.version").value("1.0.0"));
@@ -139,76 +178,76 @@ class ModerationWorkflowTest extends SubmissionSupport {
         mvc.perform(get(API + "/components/journey-one/versions/1.0.0"))
                 .andExpect(jsonPath("$.code.css").value(".journey-one{color:red}"));
 
-        // the contributor sees PUBLISHED but never the internal note
-        mvc.perform(trackingGet(SUBMISSIONS + "/" + id + "/status", token))
+        // the contributor sees PUBLISHED but never the internal note or the moderator
+        getAs(SUBMISSIONS + "/" + id + "/status", adaToken)
                 .andExpect(jsonPath("$.status").value("PUBLISHED"))
                 .andExpect(jsonPath("$.publishedSlug").value("journey-one"));
-        String publicHistory = mvc.perform(trackingGet(SUBMISSIONS + "/" + id + "/history", token))
+        String publicHistory = getAs(SUBMISSIONS + "/" + id + "/history", adaToken)
                 .andExpect(jsonPath("$", hasSize(4))).andReturn().getResponse().getContentAsString();
-        assertEquals(false, publicHistory.contains("internal only"));
+        assertFalse(publicHistory.contains("internal only"));
+        assertFalse(publicHistory.contains("mia"));
         // the moderator sees the note and who acted
-        mvc.perform(moderatorGet(MODERATION + "/" + id))
+        getAs(MODERATION + "/" + id, miaToken)
                 .andExpect(jsonPath("$.publiclyVisible").value(true))
+                .andExpect(jsonPath("$.contributor.published").value(1))
                 .andExpect(jsonPath("$.history[*].feedback", hasItem(INTERNAL_NOTE)))
-                .andExpect(jsonPath("$.history[2].changedBy").value("moderator:Reviewer One"));
+                .andExpect(jsonPath("$.history[2].changedBy").value("moderator:mia"));
     }
 
     @Test
     void rejectionNeedsAReasonAndTheContributorSeesIt() throws Exception {
-        JsonNode created = submitOk(submission("to-reject"));
-        String id = created.get("id").asText();
-        String token = created.get("trackingToken").asText();
+        String id = idOf(submitOk(adaToken, submission("to-reject")));
 
-        moderate(id, "reject", "{\"reason\":\"not under review yet\"}").andExpect(status().isConflict());
-        moderate(id, "claim", null).andExpect(status().isOk());
-        moderate(id, "reject", "{}").andExpect(status().isBadRequest())
+        moderate(miaToken, id, "reject", "{\"reason\":\"not under review yet\"}").andExpect(status().isConflict());
+        moderate(miaToken, id, "claim").andExpect(status().isOk());
+        moderate(miaToken, id, "reject", "{}").andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.details[0]", containsString("reason")));
-        moderate(id, "reject", "{\"reason\":\"no\"}").andExpect(status().isBadRequest());
-        moderate(id, "reject", "{\"reason\":\"The preview does not render on mobile widths.\"}")
+        moderate(miaToken, id, "reject", "{\"reason\":\"no\"}").andExpect(status().isBadRequest());
+        moderate(miaToken, id, "reject", "{\"reason\":\"The preview does not render on mobile widths.\"}")
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("REJECTED"))
                 .andExpect(jsonPath("$.rejectionReason").value("The preview does not render on mobile widths."));
 
-        mvc.perform(trackingGet(SUBMISSIONS + "/" + id + "/status", token))
+        getAs(SUBMISSIONS + "/" + id + "/status", adaToken)
                 .andExpect(jsonPath("$.status").value("REJECTED"))
                 .andExpect(jsonPath("$.rejectionReason").value("The preview does not render on mobile widths."));
-        mvc.perform(trackingGet(SUBMISSIONS + "/" + id + "/history", token))
+        getAs(SUBMISSIONS + "/" + id + "/history", adaToken)
                 .andExpect(jsonPath("$[2].feedback").value("The preview does not render on mobile widths."));
 
         // a rejected submission can never be published, and its slug is free again
-        moderate(id, "publish", null).andExpect(status().isConflict());
-        moderate(id, "approve", null).andExpect(status().isConflict());
+        moderate(miaToken, id, "publish").andExpect(status().isConflict());
+        moderate(miaToken, id, "approve").andExpect(status().isConflict());
         mvc.perform(get(API + "/components/to-reject")).andExpect(status().isNotFound());
         ObjectNode retry = submission("to-reject");
         ((ObjectNode) retry.get("code")).put("css", ".to-reject{color:blue}");
-        submitOk(retry);
+        submitOk(adaToken, retry);
     }
 
     @Test
     void illegalTransitionsAreRefused() throws Exception {
-        JsonNode created = submitOk(submission("order-matters"));
-        String id = created.get("id").asText();
-        moderate(id, "approve", null).andExpect(status().isConflict())          // PENDING cannot be approved
+        String id = idOf(submitOk(adaToken, submission("order-matters")));
+        moderate(miaToken, id, "approve").andExpect(status().isConflict())          // PENDING cannot be approved
                 .andExpect(jsonPath("$.message").value("A submission that is PENDING cannot become APPROVED"));
-        moderate(id, "publish", null).andExpect(status().isConflict());          // nor published
-        moderate(id, "claim", null).andExpect(status().isOk());
-        moderate(id, "claim", null).andExpect(status().isConflict());            // not twice
-        moderate(id, "publish", null).andExpect(status().isConflict());          // UNDER_REVIEW cannot be published
-        moderate(id, "approve", null).andExpect(status().isOk());
-        moderate(id, "reject", "{\"reason\":\"too late now\"}").andExpect(status().isConflict()); // APPROVED cannot be rejected
+        moderate(miaToken, id, "publish").andExpect(status().isConflict());          // nor published
+        moderate(miaToken, id, "claim").andExpect(status().isOk());
+        moderate(miaToken, id, "claim").andExpect(status().isConflict());            // not twice
+        moderate(miaToken, id, "publish").andExpect(status().isConflict());          // UNDER_REVIEW cannot be published
+        moderate(miaToken, id, "approve").andExpect(status().isOk());
+        moderate(miaToken, id, "reject", "{\"reason\":\"too late now\"}").andExpect(status().isConflict()); // APPROVED cannot be rejected
+        moderate(miaToken, id, "request-changes", "{\"reason\":\"too late now\"}").andExpect(status().isConflict());
         mvc.perform(get(API + "/components/order-matters")).andExpect(status().isNotFound());
-        moderate(id, "publish", null).andExpect(status().isOk());
-        moderate(id, "publish", null).andExpect(status().isConflict());          // no double publishing
-        moderate("not-a-uuid", "claim", null).andExpect(status().isNotFound());
+        moderate(miaToken, id, "publish").andExpect(status().isOk());
+        moderate(miaToken, id, "publish").andExpect(status().isConflict());          // no double publishing
+        moderate(miaToken, "not-a-uuid", "claim").andExpect(status().isNotFound());
+        moderate(miaToken, "00000000-0000-0000-0000-000000000000", "claim").andExpect(status().isNotFound());
     }
 
     // ---------------------------------------------------------------- publishing failures
 
     @Test
     void publishFailsCleanlyWhenTheSlugWasTakenAfterApproval() throws Exception {
-        JsonNode created = submitOk(submission("race-slug"));
-        String id = created.get("id").asText();
-        moderate(id, "claim", null).andExpect(status().isOk());
-        moderate(id, "approve", null).andExpect(status().isOk());
+        String id = idOf(submitOk(adaToken, submission("race-slug")));
+        moderate(miaToken, id, "claim").andExpect(status().isOk());
+        moderate(miaToken, id, "approve").andExpect(status().isOk());
 
         // Another route (admin import) publishes the same slug in the meantime.
         ObjectNode item = json.createObjectNode();
@@ -223,15 +262,19 @@ class ModerationWorkflowTest extends SubmissionSupport {
         mvc.perform(post(API + "/admin/components/import").header("X-Admin-Token", "test-token")
                 .contentType("application/json").content(json.writeValueAsString(root))).andExpect(status().isOk());
 
-        moderate(id, "publish", null).andExpect(status().isConflict())
+        moderate(miaToken, id, "publish").andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message", containsString("already exists")));
 
         // the submission is still APPROVED (retryable), the public component is untouched, the failure is on record
-        mvc.perform(moderatorGet(MODERATION + "/" + id))
+        getAs(MODERATION + "/" + id, miaToken)
                 .andExpect(jsonPath("$.status").value("APPROVED"))
                 .andExpect(jsonPath("$.publiclyVisible").value(false))
-                .andExpect(jsonPath("$.history[*].feedback", hasItem(org.hamcrest.Matchers.startsWith("Publish failed and was rolled back"))));
+                .andExpect(jsonPath("$.history[*].feedback", hasItem(startsWith("Publish failed and was rolled back"))));
         mvc.perform(get(API + "/components/race-slug")).andExpect(jsonPath("$.name").value("Admin version"));
+        // and the contributor is not shown the internal failure
+        String contributorView = getAs(SUBMISSIONS + "/" + id + "/history", adaToken).andReturn().getResponse().getContentAsString();
+        assertFalse(contributorView.contains("rolled back"));
+        assertEquals(1, audits("SUBMISSION_PUBLISH_FAILED").size());
     }
 
     // ---------------------------------------------------------------- versions
@@ -253,15 +296,14 @@ class ModerationWorkflowTest extends SubmissionSupport {
         update.put("versionBump", "minor");
         update.put("versionDescription", "Softer shadow and a hover state");
         ((ObjectNode) update.get("code")).put("html", "<div class=\"glass\">v2</div>").put("css", ".glass{opacity:.9}");
-        JsonNode created = submitOk(update);
-        String id = created.get("id").asText();
+        String id = idOf(submitOk(adaToken, update));
 
         // an update does not touch the public component until it is published
         mvc.perform(get(API + "/components/glass-card")).andExpect(jsonPath("$.version").value("1.0.0"));
 
-        moderate(id, "claim", null).andExpect(status().isOk());
-        moderate(id, "approve", null).andExpect(status().isOk());
-        moderate(id, "publish", null).andExpect(status().isOk()).andExpect(jsonPath("$.version").value("1.1.0"));
+        moderate(miaToken, id, "claim").andExpect(status().isOk());
+        moderate(miaToken, id, "approve").andExpect(status().isOk());
+        moderate(miaToken, id, "publish").andExpect(status().isOk()).andExpect(jsonPath("$.version").value("1.1.0"));
 
         mvc.perform(get(API + "/components/glass-card"))
                 .andExpect(jsonPath("$.version").value("1.1.0"))
@@ -287,24 +329,26 @@ class ModerationWorkflowTest extends SubmissionSupport {
     void anUpdateMustTargetAPublishedComponentAndChangeSomething() throws Exception {
         ObjectNode missing = submission("ghost-component");
         missing.put("updatesSlug", "ghost-component").put("versionDescription", "does not exist yet");
-        submit(missing).andExpect(status().isBadRequest())
+        submit(adaToken, missing).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.details[0]", containsString("no published component")));
 
         ObjectNode noDescription = submission("glass-card");
         noDescription.put("updatesSlug", "glass-card");
-        submit(noDescription).andExpect(status().isBadRequest())
+        submit(adaToken, noDescription).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.details", hasItem("versionDescription is required when proposing an update")));
 
         ObjectNode stray = submission("stray-bump");
         stray.put("versionBump", "major");
-        submit(stray).andExpect(status().isBadRequest())
+        submit(adaToken, stray).andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.details", hasItem("versionBump can only be used together with updatesSlug")));
     }
 
     @Test
-    void thereIsNoPublicListOfSubmissions() throws Exception {
-        JsonNode created = submitOk(submission("only-via-token"));
-        mvc.perform(get(SUBMISSIONS)).andExpect(status().isMethodNotAllowed());
-        assertEquals(null, created.get("code"));          // the creation response never echoes code
+    void aModeratorAccountCanAlsoContributeAndItsRoleIsNotTreatedSpecially() throws Exception {
+        // moderators are verified accounts like any other: their own submissions still need someone else's review
+        String id = idOf(submitOk(miaToken, submission("by-a-moderator")));
+
+        getAs(SUBMISSIONS + "/" + id + "/status", miaToken).andExpect(jsonPath("$.status").value("PENDING"));
+        assertEquals(Role.MODERATOR, users.findByUsername("mia").orElseThrow().getRole());
     }
 }

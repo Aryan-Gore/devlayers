@@ -173,6 +173,6 @@ class AdminImportTest extends ApiTestSupport {
 
     @Test
     void theAdminAreaCannotBeReadWithGet() throws Exception {
-        mvc.perform(get(IMPORT).header("X-Admin-Token", "test-token")).andExpect(status().isMethodNotAllowed());
+        mvc.perform(get(IMPORT).header("X-Admin-Token", "test-token")).andExpect(status().isUnauthorized()); // only POST is open; other methods fall under the ADMIN-role rule
     }
 }

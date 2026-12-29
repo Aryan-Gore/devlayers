@@ -7,14 +7,39 @@ spring:
     hibernate:
       ddl-auto: none
 app:
+  frontend-url: http://localhost:5173
+  cors:
+    allowed-origins: http://localhost:5173,http://localhost:4173
+  auth:
+    jwt-secret: test-jwt-secret-0123456789-abcdefghijklmnopqrstuvwxyz
+    bcrypt-strength: 4             # the minimum: BCrypt at strength 12 would make every test slow
+    cookie:
+      secure: false
+  mail:
+    mode: log
+    async: false                   # deliver on the calling thread so a test can read the outbox right away
   submissions:
     token-secret: test-tracking-secret-0123456789-abcdefghij
-  moderation:
-    token: test-moderator-token-0123456789-abcdefghij
   rate-limit:
     submit:
       limit: 1000
     status:
+      limit: 1000
+    submission-edit:
+      limit: 1000
+    login:
+      limit: 1000
+    login-ip:
+      limit: 1000
+    register:
+      limit: 1000
+    email-actions:
+      limit: 1000
+    email-per-address:
+      limit: 1000
+    password-change:
+      limit: 1000
+    refresh:
       limit: 1000
   admin:
     import-token: test-token

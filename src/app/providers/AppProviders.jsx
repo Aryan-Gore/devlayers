@@ -1,11 +1,14 @@
+import { AuthProvider } from '../../context/AuthContext';
 import { ThemeProvider } from '../../context/ThemeContext';
 import { ToastProvider } from '../../context/ToastContext';
 
-/** Global providers. Only theme and toasts need Context; favorites use an external store. */
+/** Global providers: theme, toasts and the signed-in account. Favorites use an external store instead of Context. */
 export default function AppProviders({ children }) {
   return (
     <ThemeProvider>
-      <ToastProvider>{children}</ToastProvider>
+      <ToastProvider>
+        <AuthProvider>{children}</AuthProvider>
+      </ToastProvider>
     </ThemeProvider>
   );
 }

@@ -1,9 +1,11 @@
 package com.componentlibrary.moderation;
 
+import com.componentlibrary.account.AuditLogService;
 import com.componentlibrary.entity.ComponentSubmission;
 import com.componentlibrary.entity.SubmissionHistory;
 import com.componentlibrary.entity.SubmissionStatus;
 import com.componentlibrary.exception.DuplicateResourceException;
+import com.componentlibrary.exception.ForbiddenException;
 import com.componentlibrary.exception.InvalidStateTransitionException;
 import com.componentlibrary.exception.ResourceNotFoundException;
 import com.componentlibrary.exception.ValidationFailedException;
@@ -28,15 +30,19 @@ public class PublishFailureRecorder {
 
     private final ComponentSubmissionRepository submissions;
     private final SubmissionHistoryRepository history;
+    private final AuditLogService auditLog;
 
-    public PublishFailureRecorder(ComponentSubmissionRepository submissions, SubmissionHistoryRepository history) {
+    public PublishFailureRecorder(ComponentSubmissionRepository submissions, SubmissionHistoryRepository history,
+                                  AuditLogService auditLog) {
         this.submissions = submissions;
         this.history = history;
+        this.auditLog = auditLog;
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void record(String publicId, RuntimeException failure, String actor) {
-        if (failure instanceof ResourceNotFoundException || failure instanceof InvalidStateTransitionException) {
+    public void record(String publicId, RuntimeException failure, Actor actor) {
+        if (failure instanceof ResourceNotFoundException || failure instanceof InvalidStateTransitionException
+                || failure instanceof ForbiddenException) {
             return; // nothing was attempted on an approved submission
         }
         try {
@@ -56,7 +62,8 @@ public class PublishFailureRecorder {
             }
             String text = "Publish failed and was rolled back: " + message;
             history.save(new SubmissionHistory(s, SubmissionStatus.APPROVED, SubmissionStatus.APPROVED,
-                    text.length() > 1000 ? text.substring(0, 1000) : text, false, actor));
+                    text.length() > 1000 ? text.substring(0, 1000) : text, false, actor.label(), actor.userId()));
+            auditLog.record(actor.userId(), "SUBMISSION_PUBLISH_FAILED", "SUBMISSION", publicId, message);
         } catch (RuntimeException ex) {
             log.warn("Could not record the failed publish of {}", publicId, ex); // never hide the original failure
         }

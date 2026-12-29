@@ -1,5 +1,6 @@
 package com.componentlibrary.moderation;
 
+import com.componentlibrary.account.AuditLogService;
 import com.componentlibrary.dto.response.PublishResult;
 import com.componentlibrary.entity.Category;
 import com.componentlibrary.entity.CodeBundle;
@@ -16,11 +17,10 @@ import com.componentlibrary.importer.NormalizedComponent;
 import com.componentlibrary.repository.ComponentRepository;
 import com.componentlibrary.repository.ComponentSubmissionRepository;
 import com.componentlibrary.repository.SubmissionHistoryRepository;
+import com.componentlibrary.submission.SubmissionIds;
 import com.componentlibrary.submission.SubmissionMapper;
 import com.componentlibrary.submission.SubmissionValidator;
 import com.componentlibrary.submission.VersionService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,7 +29,6 @@ import java.time.Instant;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import java.util.regex.Pattern;
 
 /**
  * The only place a submission becomes a public component. One transaction: validate again, check the slug,
@@ -40,35 +39,38 @@ import java.util.regex.Pattern;
 @Service
 public class PublishingService {
 
-    private static final Logger audit = LoggerFactory.getLogger("devlayers.audit");
-    private static final Pattern UUID_FORMAT =
-            Pattern.compile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$");
-
     private final ComponentSubmissionRepository submissions;
     private final SubmissionHistoryRepository history;
     private final ComponentRepository components;
     private final SubmissionValidator validator;
     private final SubmissionMapper mapper;
     private final VersionService versions;
+    private final AuditLogService auditLog;
 
     public PublishingService(ComponentSubmissionRepository submissions, SubmissionHistoryRepository history,
                              ComponentRepository components, SubmissionValidator validator, SubmissionMapper mapper,
-                             VersionService versions) {
+                             VersionService versions, AuditLogService auditLog) {
         this.submissions = submissions;
         this.history = history;
         this.components = components;
         this.validator = validator;
         this.mapper = mapper;
         this.versions = versions;
+        this.auditLog = auditLog;
     }
 
+    /**
+     * Any moderator or administrator may publish an APPROVED submission (the reviewer who approved it need not be
+     * the one who publishes), except that a moderator cannot publish their own work.
+     */
     @Transactional
-    public PublishResult publish(String publicId, String note, String actor) {
-        if (publicId == null || !UUID_FORMAT.matcher(publicId).matches()) {
+    public PublishResult publish(String publicId, String note, Actor actor) {
+        if (!SubmissionIds.isValid(publicId)) {
             throw new ResourceNotFoundException("Submission not found");
         }
         ComponentSubmission s = submissions.findByPublicIdForUpdate(publicId)
                 .orElseThrow(() -> new ResourceNotFoundException("Submission not found"));
+        ReviewRules.forbidSelfReview(s, actor);
         if (s.getStatus() != SubmissionStatus.APPROVED) {
             throw new InvalidStateTransitionException(
                     "Only an APPROVED submission can be published (this one is " + s.getStatus() + ")");
@@ -111,9 +113,10 @@ public class PublishingService {
         s.moveTo(SubmissionStatus.PUBLISHED);
         s.setPublishedComponent(component);
         s.setPublishedAt(now);
-        history.save(new SubmissionHistory(s, previous, SubmissionStatus.PUBLISHED,
-                note, false, actor));
-        audit.info("moderation.publish id={} slug={} version={} by={}", s.getPublicId(), component.getSlug(), version, actor);
+        history.save(new SubmissionHistory(s, previous, SubmissionStatus.PUBLISHED, note, false, actor.label(),
+                actor.userId()));
+        auditLog.record(actor.userId(), "SUBMISSION_PUBLISH", "SUBMISSION", s.getPublicId(),
+                "component=" + component.getSlug() + " version=" + version);
         return new PublishResult(s.getPublicId(), SubmissionStatus.PUBLISHED.name(), component.getSlug(), version);
     }
 

@@ -1,7 +1,6 @@
 package com.componentlibrary;
 
 import com.componentlibrary.submission.VersionService;
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.test.util.AopTestUtils;
@@ -23,10 +22,11 @@ class SubmissionRollbackTest extends SubmissionSupport {
 
     @Test
     void aFailureAfterTheComponentWasWrittenRollsEverythingBack() throws Exception {
-        JsonNode created = submitOk(submission("will-roll-back"));
-        String id = created.get("id").asText();
-        moderate(id, "claim", null).andExpect(status().isOk());
-        moderate(id, "approve", null).andExpect(status().isOk());
+        String adaToken = tokenFor(member("ada"));
+        String miaToken = tokenFor(moderator("mia"));
+        String id = idOf(submitOk(adaToken, submission("will-roll-back")));
+        moderate(miaToken, id, "claim").andExpect(status().isOk());
+        moderate(miaToken, id, "approve").andExpect(status().isOk());
 
         // The bean is a transactional proxy around the spy; stub the spy itself, or the stubbing call would run
         // through the proxy (and its MANDATORY transaction) instead of being recorded.
@@ -34,7 +34,7 @@ class SubmissionRollbackTest extends SubmissionSupport {
         doThrow(new IllegalStateException("simulated failure while writing the version"))
                 .when(spy).recordInitial(any(), any(), any());
         try {
-            moderate(id, "publish", null).andExpect(status().isInternalServerError())
+            moderate(miaToken, id, "publish").andExpect(status().isInternalServerError())
                     .andExpect(jsonPath("$.message").value("Something went wrong on our side."));
         } finally {
             reset(spy);
@@ -43,12 +43,13 @@ class SubmissionRollbackTest extends SubmissionSupport {
         // nothing public, no orphan component row, submission is still APPROVED and retryable
         assertFalse(components.existsBySlug("will-roll-back"));
         mvc.perform(get(API + "/components/will-roll-back")).andExpect(status().isNotFound());
-        mvc.perform(moderatorGet(MODERATION + "/" + id))
+        getAs(MODERATION + "/" + id, miaToken)
                 .andExpect(jsonPath("$.status").value("APPROVED"))
-                .andExpect(jsonPath("$.history[*].feedback", hasItem("Publish failed and was rolled back: an unexpected error occurred (see the server log)")));
+                .andExpect(jsonPath("$.history[*].feedback", hasItem(
+                        "Publish failed and was rolled back: an unexpected error occurred (see the server log)")));
 
         // the retry succeeds
-        moderate(id, "publish", null).andExpect(status().isOk());
+        moderate(miaToken, id, "publish").andExpect(status().isOk());
         mvc.perform(get(API + "/components/will-roll-back")).andExpect(status().isOk());
     }
 }

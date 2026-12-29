@@ -6,6 +6,11 @@ spring:
 app:
   seed:
     enabled: ${APP_SEED_ENABLED:true}  # load the bundled 31-component catalog on first start (idempotent)
+  auth:
+    cookie:
+      secure: ${AUTH_COOKIE_SECURE:false}   # development runs on plain http://localhost
+  mail:
+    mode: ${MAIL_MODE:log}                  # development: emails are written to the log, not sent
 logging:
   level:
     com.componentlibrary: DEBUG

@@ -49,6 +49,10 @@ public class SubmissionHistory {
     @Column(name = "changed_by", nullable = false, length = 60, updatable = false)
     private String changedBy;
 
+    /** The account that made the change (NULL for the contributor's own first entry and for legacy rows). */
+    @Column(name = "actor_user_id", updatable = false)
+    private Long actorUserId;
+
     @Column(name = "changed_at", nullable = false, updatable = false)
     private Instant changedAt;
 
@@ -65,6 +69,12 @@ public class SubmissionHistory {
         this.changedBy = changedBy;
     }
 
+    public SubmissionHistory(ComponentSubmission submission, SubmissionStatus previousStatus, SubmissionStatus newStatus,
+                             String feedback, boolean feedbackPublic, String changedBy, Long actorUserId) {
+        this(submission, previousStatus, newStatus, feedback, feedbackPublic, changedBy);
+        this.actorUserId = actorUserId;
+    }
+
     @PrePersist
     void onCreate() {
         if (changedAt == null) {
@@ -78,5 +88,6 @@ public class SubmissionHistory {
     public String getFeedback() { return feedback; }
     public boolean isFeedbackPublic() { return feedbackPublic; }
     public String getChangedBy() { return changedBy; }
+    public Long getActorUserId() { return actorUserId; }
     public Instant getChangedAt() { return changedAt; }
 }

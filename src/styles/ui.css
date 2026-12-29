@@ -76,6 +76,8 @@
   box-shadow: 0 0 0 4px var(--accent-ring);
 }
 .input[aria-invalid='true'] { border-color: var(--danger); }
+.field__optional { font-weight: 400; color: var(--text-muted); }
+.field__hint { font-size: var(--text-sm); color: var(--text-muted); }
 .field__error { font-size: var(--text-sm); color: var(--danger); }
 .field__success { font-size: var(--text-sm); color: var(--success); font-weight: 600; }
 

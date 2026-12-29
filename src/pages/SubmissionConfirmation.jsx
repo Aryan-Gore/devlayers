@@ -1,52 +1,49 @@
 import { Link, useLocation } from 'react-router-dom';
 import Seo from '../components/common/Seo';
 import StateMessage from '../components/common/StateMessage';
-import CopyButton from '../components/code/CopyButton';
-import { downloadJson } from '../utils/componentExporter';
-import { formatDate } from '../utils/formatters';
+import StatusBadge from '../components/account/StatusBadge';
+import { formatDateTime } from '../utils/formatters';
 import './Community.css';
 
-/** Shows the tracking token ONCE. It lives only in router state (memory): a reload loses it. */
+/**
+ * Shown right after a submission is accepted. The submission belongs to your account, so there is no token to save:
+ * you follow it from your dashboard. The details come from the router state, so a reload shows the "nothing here" page.
+ */
 export default function SubmissionConfirmation() {
   const submission = useLocation().state?.submission;
 
-  if (!submission?.trackingToken) {
+  if (!submission?.id) {
     return (
       <div className="container community">
         <Seo title="Submission" path="/submissions/confirmation" noindex />
-        <StateMessage icon="inbox" title="There is no submission to show here"
-          description="The tracking token is only displayed right after you submit and cannot be shown again. If you saved it, you can check your submission with its id and token."
-          actions={[{ label: 'Check a submission', to: '/submissions/status', variant: 'primary' }, { label: 'Contribute a component', to: '/contribute' }]} />
+        <StateMessage icon="inbox" title="There is no new submission to show here"
+          description="Your submissions and their status are always available from your dashboard."
+          actions={[{ label: 'My submissions', to: '/dashboard/submissions', variant: 'primary' }, { label: 'Contribute a component', to: '/contribute' }]} />
       </div>
     );
   }
-
-  const receipt = () => downloadJson(`devlayers-receipt-${submission.slug}.json`,
-    JSON.stringify({ submissionId: submission.id, trackingToken: submission.trackingToken, slug: submission.slug, expires: submission.trackingExpiresAt }, null, 2) + '\n');
 
   return (
     <div className="container community">
       <Seo title="Submission received" path="/submissions/confirmation" noindex />
       <header className="community__head">
         <h1 className="community__title">Submission received</h1>
-        <p className="community__lead">“{submission.slug}” is waiting for review. It is private and will not appear in the catalog unless a moderator approves and publishes it.</p>
+        <p className="community__lead">
+          “{submission.slug}” is waiting for review. It is private and will not appear in the catalog unless a moderator approves and
+          publishes it. We will show any feedback on your dashboard.
+        </p>
       </header>
 
-      <section className="community__card" aria-labelledby="token-h">
-        <h2 id="token-h">Your tracking token</h2>
-        <p className="community__notice community__notice--warn" role="alert">
-          Save this token now. It is shown only once and we cannot recover it. Anyone who has it and the submission id can see this
-          submission’s status, so keep it private.
-        </p>
+      <section className="community__card" aria-labelledby="receipt-h">
+        <h2 id="receipt-h">Your submission</h2>
         <dl className="community__dl">
-          <dt>Submission id</dt><dd><code>{submission.id}</code></dd>
-          <dt>Tracking token</dt><dd><div className="community__token" data-testid="tracking-token">{submission.trackingToken}</div></dd>
-          <dt>Token valid until</dt><dd><time dateTime={submission.trackingExpiresAt}>{formatDate(submission.trackingExpiresAt)}</time></dd>
+          <dt>Reference</dt><dd><code>{submission.id}</code></dd>
+          <dt>Status</dt><dd><StatusBadge status={submission.status} /></dd>
+          <dt>Submitted</dt><dd>{formatDateTime(submission.submittedAt)}</dd>
         </dl>
         <div className="community__actions">
-          <CopyButton text={submission.trackingToken} label="Copy token" />
-          <button type="button" className="btn btn--secondary" onClick={receipt}>Download receipt</button>
-          <Link className="btn btn--primary" to={`/submissions/status?id=${encodeURIComponent(submission.id)}`}>Track this submission</Link>
+          <Link className="btn btn--secondary" to="/contribute">Submit another</Link>
+          <Link className="btn btn--primary" to={`/dashboard/submissions/${encodeURIComponent(submission.id)}`}>Follow this submission</Link>
         </div>
       </section>
     </div>

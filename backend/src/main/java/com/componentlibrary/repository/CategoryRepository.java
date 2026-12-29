@@ -15,6 +15,15 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
     List<Category> findAllByOrderByNameAsc();
 
+    /** What the public sees and what contributors can pick. */
+    List<Category> findAllByEnabledTrueOrderByNameAsc();
+
+    Optional<Category> findBySlugAndEnabledTrue(String slug);
+
+    boolean existsBySlug(String slug);
+
+    boolean existsByNameIgnoreCase(String name);
+
     /** Per category: how many published components it has and their combined popularity. */
     @Query("""
             select c.id as categoryId, count(k) as total, coalesce(sum(k.popularity), 0L) as popularity

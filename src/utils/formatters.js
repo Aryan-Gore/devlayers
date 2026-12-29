@@ -5,10 +5,34 @@ const dateFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 });
 
-/** '2026-12-10' -> 'Dec 10, 2026' */
+const dateTimeFormat = new Intl.DateTimeFormat('en-US', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'UTC',
+});
+
+/** Accepts '2026-12-10' and full ISO timestamps like '2026-12-10T08:15:30.123456Z'. Returns null when unusable. */
+function toDate(value) {
+  if (!value) return null;
+  const text = String(value);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(text) ? new Date(`${text}T00:00:00Z`) : new Date(text);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** '2026-12-10' or '2026-12-10T08:15:30Z' -> 'Dec 10, 2026' (UTC, so every visitor sees the same day) */
 export function formatDate(iso) {
-  const date = new Date(`${iso}T00:00:00Z`);
-  return Number.isNaN(date.getTime()) ? '' : dateFormat.format(date);
+  const date = toDate(iso);
+  return date ? dateFormat.format(date) : '';
+}
+
+/** '2026-12-10T08:15:30Z' -> 'Dec 10, 2026, 08:15 UTC' */
+export function formatDateTime(iso) {
+  const date = toDate(iso);
+  return date ? `${dateTimeFormat.format(date)} UTC` : '';
 }
 
 /** pluralize(1, 'component') -> '1 component'; pluralize(3, 'component') -> '3 components' */

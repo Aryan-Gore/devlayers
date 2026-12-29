@@ -1,7 +1,16 @@
-# Local development: MySQL + the Spring Boot API.
-#   copy .env.example .env     (then set the two passwords)
+# Local development: MySQL + the Spring Boot API + Mailpit (a mail catcher).
+# This file is for your own computer. It is NOT a production deployment (see "Production deployment" in README.md).
+#
+#   copy .env.example .env     (then fill in the values that have no default, see the comments in that file)
 #   docker compose up --build
-# Frontend: npm run dev (set VITE_API_BASE_URL=http://localhost:8080/api/v1 in .env.local)
+#
+#   API            http://localhost:8080/api/v1/health      (change the port with BACKEND_PORT in .env)
+#   Mailpit inbox  http://localhost:8025                    (every email the API sends lands here: verification and
+#                                                            password-reset links. Nothing leaves your computer.)
+#   Frontend       npm run dev  with  VITE_API_BASE_URL=http://localhost:8080/api/v1  in .env.local
+#
+# Cookies: the sign-in cookie is marked Secure by default, and browsers do not send Secure cookies over plain http.
+# Local development therefore sets AUTH_COOKIE_SECURE=false below. Never do that on a real server.
 services:
   mysql:
     image: mysql:8.0
@@ -12,7 +21,7 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
     command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"          # reachable from this computer only; the API uses the internal network
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
@@ -21,25 +30,49 @@ services:
       timeout: 5s
       retries: 20
 
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"          # web inbox
+      - "127.0.0.1:1025:1025"          # SMTP, for tools on your computer; the API reaches it as mailpit:1025
+
   backend:
     build: ./backend
     depends_on:
       mysql:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     environment:
       SPRING_PROFILES_ACTIVE: prod
       DB_URL: jdbc:mysql://mysql:3306/devlayers?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=utf8
       DB_USERNAME: devlayers
       DB_PASSWORD: ${MYSQL_PASSWORD}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:4173}
-      ADMIN_IMPORT_TOKEN: ${ADMIN_IMPORT_TOKEN:-}
-      TRACKING_TOKEN_SECRET: ${TRACKING_TOKEN_SECRET:-}   # empty = community submissions are off
-      MODERATOR_TOKEN: ${MODERATOR_TOKEN:-}               # empty = moderation is off
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}      # where the links in emails point
+      # --- accounts and sessions ---
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (at least 32 random characters, see .env.example)}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}          # false ONLY because local development is plain http
+      AUTH_COOKIE_SAMESITE: ${AUTH_COOKIE_SAMESITE:-Lax}
+      BOOTSTRAP_ADMIN_EMAIL: ${BOOTSTRAP_ADMIN_EMAIL:-}         # the first administrator, see README "First administrator"
+      # --- email: Mailpit by default (plain SMTP, no login, no TLS: fine for a catcher on your own computer) ---
+      MAIL_MODE: ${MAIL_MODE:-smtp}
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@devlayers.local}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-false}
+      MAIL_SSL: ${MAIL_SSL:-false}
+      # --- earlier phases ---
+      ADMIN_IMPORT_TOKEN: ${ADMIN_IMPORT_TOKEN:-}               # empty = the operator import endpoint is off
+      TRACKING_TOKEN_SECRET: ${TRACKING_TOKEN_SECRET:-}         # only for tracking links created before accounts existed
       RATE_LIMIT_TRUST_FORWARDED_FOR: ${RATE_LIMIT_TRUST_FORWARDED_FOR:-false}
       APP_SEED_ENABLED: "true"          # loads the bundled catalog on first start (idempotent)
       SWAGGER_ENABLED: "true"
     ports:
-      - "8081:8080"
+      - "${BACKEND_PORT:-8080}:8080"
 
 volumes:
   mysql-data:

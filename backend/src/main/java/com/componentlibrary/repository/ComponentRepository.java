@@ -20,6 +20,10 @@ public interface ComponentRepository extends JpaRepository<Component, Long>, Jpa
 
     boolean existsBySlug(String slug);
 
+    Optional<Component> findByExternalId(String externalId);
+
+    long countByCategory_Id(Long categoryId);
+
     boolean existsByExternalId(String externalId);
 
     @Query("select c.slug from Component c where c.slug in :slugs")
@@ -33,6 +37,7 @@ public interface ComponentRepository extends JpaRepository<Component, Long>, Jpa
     @Query("""
             select c.name as name, count(k) as total
             from Category c left join Component k on k.category = c and k.status = :status
+            where c.enabled = true
             group by c.name
             """)
     List<NameCount> countByCategory(@Param("status") ComponentStatus status);

@@ -23,7 +23,11 @@ import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** A community submission. Kept apart from the public catalog: it is only copied there by the publishing step. */
 @Entity
@@ -91,6 +95,19 @@ public class ComponentSubmission {
     @Column(name = "claimed_by", length = 40)
     private String claimedBy;
 
+    /** The moderator account that holds the review (NULL for reviews done before accounts existed). */
+    @Column(name = "claimed_by_user_id")
+    private Long claimedByUserId;
+
+    /** The account that submitted it. NULL only for legacy submissions created before accounts existed. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id")
+    private User owner;
+
+    /** TRUE for submissions made anonymously (before Phase 6): kept, but not owned by any account. */
+    @Column(name = "legacy_unclaimed", nullable = false)
+    private boolean legacyUnclaimed;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "published_component_id")
     private Component publishedComponent;
@@ -150,6 +167,42 @@ public class ComponentSubmission {
         tags.add(new SubmissionTag(this, tag));
     }
 
+    /** Diff-based so Hibernate never inserts a tag before the old copy is deleted (unique key). */
+    public void replaceTags(Collection<String> wanted) {
+        Set<String> target = new LinkedHashSet<>(wanted);
+        tags.removeIf(tag -> !target.contains(tag.getTag()));
+        Set<String> existing = tags.stream().map(SubmissionTag::getTag).collect(Collectors.toSet());
+        for (String tag : target) {
+            if (!existing.contains(tag)) {
+                tags.add(new SubmissionTag(this, tag));
+            }
+        }
+    }
+
+    /** Updates the code rows in place (no delete-then-insert of the same framework row). */
+    public void applyCode(String html, String css, String javascript, String react) {
+        SubmissionCode vanilla = codes.stream().filter(c -> CodeBundle.VANILLA.equals(c.getFramework()))
+                .findFirst().orElseGet(() -> addCode(CodeBundle.VANILLA));
+        vanilla.setHtmlCode(html);
+        vanilla.setCssCode(css);
+        vanilla.setJavascriptCode(javascript);
+        SubmissionCode reactRow = codes.stream().filter(c -> CodeBundle.REACT.equals(c.getFramework()))
+                .findFirst().orElse(null);
+        if (react == null || react.isEmpty()) {
+            if (reactRow != null) {
+                codes.remove(reactRow);
+            }
+        } else {
+            (reactRow != null ? reactRow : addCode(CodeBundle.REACT)).setSourceCode(react);
+        }
+    }
+
+    /** After changes were requested and the contributor resubmits, any moderator may pick it up again. */
+    public void clearClaim() {
+        claimedBy = null;
+        claimedByUserId = null;
+    }
+
     public SubmissionCode addCode(String bundle) {
         SubmissionCode code = new SubmissionCode(this, bundle);
         codes.add(code);
@@ -192,6 +245,12 @@ public class ComponentSubmission {
     public void setActiveSlug(String activeSlug) { this.activeSlug = activeSlug; }
     public String getClaimedBy() { return claimedBy; }
     public void setClaimedBy(String claimedBy) { this.claimedBy = claimedBy; }
+    public Long getClaimedByUserId() { return claimedByUserId; }
+    public void setClaimedByUserId(Long claimedByUserId) { this.claimedByUserId = claimedByUserId; }
+    public User getOwner() { return owner; }
+    public void setOwner(User owner) { this.owner = owner; }
+    public boolean isLegacyUnclaimed() { return legacyUnclaimed; }
+    public void setLegacyUnclaimed(boolean legacyUnclaimed) { this.legacyUnclaimed = legacyUnclaimed; }
     public Component getPublishedComponent() { return publishedComponent; }
     public void setPublishedComponent(Component publishedComponent) { this.publishedComponent = publishedComponent; }
     public Instant getSubmittedAt() { return submittedAt; }

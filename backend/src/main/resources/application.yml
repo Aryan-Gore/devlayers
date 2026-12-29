@@ -60,6 +60,9 @@ management:
       probes:
         enabled: true
       show-details: never
+  health:
+    mail:
+      enabled: false
 
 springdoc:
   api-docs:
@@ -68,25 +71,54 @@ springdoc:
     path: /swagger-ui.html
 
 app:
+  # Where the web app lives. Used ONLY to build the links in verification and password-reset emails.
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
   cors:
+    # Explicit origins only ("*" is refused: the refresh cookie is sent with credentials).
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:4173}
+  auth:
+    # Signing key of the access tokens (HS256). REQUIRED in production, at least 32 characters, random.
+    # If it is empty in development a random key is used, so everybody is signed out on every restart.
+    jwt-secret: ${JWT_SECRET:}
+    access-token-minutes: ${JWT_ACCESS_TOKEN_MINUTES:10}
+    refresh-token-days: ${REFRESH_TOKEN_DAYS:14}
+    verification-hours: ${EMAIL_VERIFICATION_HOURS:24}
+    reset-minutes: ${PASSWORD_RESET_MINUTES:60}
+    bcrypt-strength: ${BCRYPT_STRENGTH:12}
+    # The first administrator: the verified account with this email is promoted once, while no ADMIN exists.
+    bootstrap-admin-email: ${BOOTSTRAP_ADMIN_EMAIL:}
+    cookie:
+      secure: ${AUTH_COOKIE_SECURE:true}      # false ONLY for plain-http local setups
+      same-site: ${AUTH_COOKIE_SAMESITE:Lax}   # Strict, Lax or None (None needs secure=true)
+      domain: ${AUTH_COOKIE_DOMAIN:}           # empty = host-only cookie (recommended)
+  mail:
+    mode: ${MAIL_MODE:log}                     # smtp (required in production) or log (development only)
+    from: ${MAIL_FROM:}
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    starttls: ${MAIL_STARTTLS:true}
+    ssl: ${MAIL_SSL:false}                     # true for implicit-TLS servers (usually port 465)
+    smtp-auth: ${MAIL_SMTP_AUTH:}              # empty = authenticate when MAIL_USERNAME is set; false for a local mail catcher
+    async: true
   catalog:
     default-page-size: 12
     max-page-size: 100
   admin:
-    # Shared secret for the admin import endpoint. EMPTY = the endpoint is disabled (responds 404).
+    # Shared secret of the operator import endpoint (POST /api/v1/admin/components/import).
+    # EMPTY = that endpoint is disabled (responds 404). The role-based admin API does not use it.
     import-token: ${ADMIN_IMPORT_TOKEN:}
     max-import-bytes: 2097152
     max-import-items: 100
+  request:
+    max-bytes: ${REQUEST_MAX_BYTES:65536}   # largest JSON body accepted by the account, moderation and admin endpoints
   submissions:
-    # Secret used to hash tracking tokens. EMPTY = community submissions are switched off (the routes answer 404).
+    # LEGACY: secret that hashes the tracking tokens of submissions made before accounts existed (Phase 5).
+    # Optional. Without it those old tokens stop working; new submissions never use it.
     token-secret: ${TRACKING_TOKEN_SECRET:}
     max-bytes: 1048576
-    token-ttl-days: ${TRACKING_TOKEN_TTL_DAYS:90}
   moderation:
-    # Shared moderator secret. EMPTY = the moderation API is switched off (404).
-    token: ${MODERATOR_TOKEN:}
-    max-bytes: 16384
     default-page-size: 20
     max-page-size: 50
   rate-limit:
@@ -97,8 +129,35 @@ app:
     status:
       limit: ${RATE_LIMIT_STATUS_LIMIT:30}
       window-seconds: 600
-    moderation-failures:
-      limit: 10
+    submission-edit:
+      limit: ${RATE_LIMIT_SUBMISSION_EDIT_LIMIT:30}
+      window-seconds: 3600
+    # sign-in attempts that FAILED (per account+address, and per address)
+    login:
+      limit: ${RATE_LIMIT_LOGIN_LIMIT:5}
+      window-seconds: 900
+    login-ip:
+      limit: ${RATE_LIMIT_LOGIN_IP_LIMIT:30}
+      window-seconds: 900
+    register:
+      limit: ${RATE_LIMIT_REGISTER_LIMIT:5}
+      window-seconds: 3600
+    # forgot-password and resend-verification requests, per client address
+    email-actions:
+      limit: ${RATE_LIMIT_EMAIL_ACTIONS_LIMIT:10}
+      window-seconds: 3600
+    # emails we are willing to send to ONE address per kind (verification, reset); when it is used up the request
+    # still answers the same way but nothing is sent, so nobody can tell whether the address has an account
+    email-per-address:
+      limit: ${RATE_LIMIT_EMAIL_PER_ADDRESS_LIMIT:3}
+      window-seconds: 3600
+    # change-password attempts, per signed-in account
+    password-change:
+      limit: ${RATE_LIMIT_PASSWORD_CHANGE_LIMIT:5}
+      window-seconds: 900
+    # token refreshes, per client address
+    refresh:
+      limit: ${RATE_LIMIT_REFRESH_LIMIT:120}
       window-seconds: 600
   seed:
     enabled: ${APP_SEED_ENABLED:false}

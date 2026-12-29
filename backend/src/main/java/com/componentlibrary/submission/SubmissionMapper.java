@@ -14,6 +14,7 @@ import com.componentlibrary.entity.SubmissionCode;
 import com.componentlibrary.entity.SubmissionHistory;
 import com.componentlibrary.entity.SubmissionStatus;
 import com.componentlibrary.entity.SubmissionTag;
+import com.componentlibrary.entity.User;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
@@ -60,21 +61,31 @@ public class SubmissionMapper {
 
     public SubmissionStatusResponse toStatus(ComponentSubmission s) {
         return new SubmissionStatusResponse(s.getPublicId(), s.getName(), s.getSlug(), s.getStatus().name(),
-                s.getSubmittedAt(), s.getUpdatedAt(), s.getReviewedAt(), s.getPublishedAt(), publicReason(s),
-                publishedSlug(s), s.getTrackingExpiresAt());
+                s.getSubmittedAt(), s.getUpdatedAt(), s.getReviewedAt(), s.getPublishedAt(), rejectionReason(s),
+                feedback(s), publishedSlug(s), canEdit(s), canResubmit(s), s.isLegacyUnclaimed(), legacyExpiry(s));
     }
 
     public SubmissionPublicResponse toPublic(ComponentSubmission s) {
         return new SubmissionPublicResponse(s.getPublicId(), s.getName(), s.getSlug(), s.getDescription(),
                 s.getCategory().getName(), frameworks(s), tags(s), s.getAuthorName(), s.getLicense(),
-                s.getPreviewType(), s.getUpdatesSlug(), s.getStatus().name(), s.getSubmittedAt(), s.getUpdatedAt(),
-                s.getReviewedAt(), s.getPublishedAt(), publicReason(s), publishedSlug(s), s.getTrackingExpiresAt());
+                s.getPreviewType(), s.getUpdatesSlug(), s.getVersionBump(), s.getVersionDescription(),
+                s.getStatus().name(), s.getSubmittedAt(), s.getUpdatedAt(), s.getReviewedAt(), s.getPublishedAt(),
+                rejectionReason(s), feedback(s), publishedSlug(s), canEdit(s), canResubmit(s), s.isLegacyUnclaimed(),
+                legacyExpiry(s), code(s));
     }
 
-    public ModerationSummary toSummary(ComponentSubmission s) {
+    /** @param viewerId the signed-in moderator, to flag the reviews they hold */
+    public ModerationSummary toSummary(ComponentSubmission s, Long viewerId) {
+        User owner = s.getOwner();
         return new ModerationSummary(s.getPublicId(), s.getName(), s.getSlug(), s.getCategory().getName(),
                 s.getAuthorName(), s.getStatus().name(), s.getLicense(), frameworks(s), tags(s), s.getUpdatesSlug(),
-                s.getClaimedBy(), s.getSubmittedAt(), s.getUpdatedAt());
+                s.getClaimedBy(), heldBy(s, viewerId), owner == null ? null : owner.getUsername(),
+                s.isLegacyUnclaimed(), s.getSubmittedAt(), s.getUpdatedAt(), s.getReviewedAt());
+    }
+
+    /** True when `viewerId` is the moderator account that holds this review. */
+    public static boolean heldBy(ComponentSubmission s, Long viewerId) {
+        return viewerId != null && viewerId.equals(s.getClaimedByUserId());
     }
 
     /** The contributor sees only feedback a moderator wrote for them; internal notes are dropped here. */
@@ -88,8 +99,30 @@ public class SubmissionMapper {
                 h.isFeedbackPublic(), h.getChangedBy(), h.getChangedAt());
     }
 
-    private static String publicReason(ComponentSubmission s) {
+    /** Only for REJECTED submissions (kept for older clients; `feedback` covers every case). */
+    private static String rejectionReason(ComponentSubmission s) {
         return s.getStatus() == SubmissionStatus.REJECTED ? s.getRejectionReason() : null;
+    }
+
+    /** The latest message a moderator wrote for the contributor: a rejection reason or the requested changes. */
+    private static String feedback(ComponentSubmission s) {
+        SubmissionStatus status = s.getStatus();
+        return status == SubmissionStatus.REJECTED || status == SubmissionStatus.CHANGES_REQUESTED
+                ? s.getRejectionReason() : null;
+    }
+
+    /** Only an owner can edit; a legacy submission must be linked to an account first. */
+    private static boolean canEdit(ComponentSubmission s) {
+        return s.getOwner() != null && s.getStatus().contributorMayEdit();
+    }
+
+    private static boolean canResubmit(ComponentSubmission s) {
+        return s.getOwner() != null && s.getStatus() == SubmissionStatus.CHANGES_REQUESTED;
+    }
+
+    /** Tracking tokens only matter for legacy submissions. */
+    private static java.time.Instant legacyExpiry(ComponentSubmission s) {
+        return s.isLegacyUnclaimed() ? s.getTrackingExpiresAt() : null;
     }
 
     private static String publishedSlug(ComponentSubmission s) {

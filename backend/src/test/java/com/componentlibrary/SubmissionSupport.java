@@ -1,20 +1,20 @@
 package com.componentlibrary;
 
+import com.componentlibrary.entity.ComponentSubmission;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.springframework.test.web.servlet.ResultActions;
 
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import java.time.Instant;
+import java.util.Map;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Helpers shared by the Phase 5 API tests. */
-public abstract class SubmissionSupport extends ApiTestSupport {
+/** Helpers shared by the submission and moderation tests. Everything is done as a signed-in account. */
+public abstract class SubmissionSupport extends AccountTestSupport {
 
     protected static final String SUBMISSIONS = API + "/submissions";
     protected static final String MODERATION = API + "/moderation/submissions";
-    protected static final String MODERATOR_TOKEN = "test-moderator-token-0123456789-abcdefghij";
 
     protected ObjectNode submission(String slug) {
         ObjectNode node = json.createObjectNode();
@@ -31,33 +31,36 @@ public abstract class SubmissionSupport extends ApiTestSupport {
         return node;
     }
 
-    protected ResultActions submit(ObjectNode body) throws Exception {
-        return mvc.perform(post(SUBMISSIONS).contentType("application/json").content(json.writeValueAsString(body)));
+    protected ResultActions submit(String accessToken, ObjectNode body) throws Exception {
+        return postAs(SUBMISSIONS, accessToken, body);
     }
 
-    /** Submits and returns { id, trackingToken, ... }. Fails the test if the submission is not accepted. */
-    protected JsonNode submitOk(ObjectNode body) throws Exception {
-        String response = submit(body).andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isCreated())
-                .andReturn().getResponse().getContentAsString();
-        return json.readTree(response);
+    /** Submits as the token's owner and returns { id, status, slug, submittedAt }. Fails if it is not accepted. */
+    protected JsonNode submitOk(String accessToken, ObjectNode body) throws Exception {
+        return read(submit(accessToken, body).andExpect(status().isCreated()));
     }
 
-    protected MockHttpServletRequestBuilder trackingGet(String path, String token) {
-        MockHttpServletRequestBuilder request = get(path);
-        if (token != null) {
-            request = request.header("X-Tracking-Token", token);
-        }
-        return request;
+    protected String idOf(JsonNode created) {
+        return created.path("id").asText();
     }
 
-    protected MockHttpServletRequestBuilder moderatorGet(String path) {
-        return get(path).header("X-Moderator-Token", MODERATOR_TOKEN);
+    /** POST /moderation/submissions/{id}/{action} with the given JSON body (an empty object by default). */
+    protected ResultActions moderate(String accessToken, String id, String action, Object body) throws Exception {
+        return postAs(MODERATION + "/" + id + "/" + action, accessToken, body == null ? "{}" : body);
     }
 
-    protected ResultActions moderate(String id, String action, String body) throws Exception {
-        return mvc.perform(post(MODERATION + "/" + id + "/" + action)
-                .header("X-Moderator-Token", MODERATOR_TOKEN)
-                .header("X-Moderator-Name", "Reviewer One")
-                .contentType("application/json").content(body == null ? "{}" : body));
+    protected ResultActions moderate(String accessToken, String id, String action) throws Exception {
+        return moderate(accessToken, id, action, null);
+    }
+
+    protected Map<String, String> reason(String text) {
+        return Map.of("reason", text);
+    }
+
+    /** Moves a stored submission's tracking token expiry (legacy flows only). */
+    protected void expireTracking(String id) {
+        ComponentSubmission stored = submissionRepository.findByPublicId(id).orElseThrow();
+        stored.setTrackingExpiresAt(Instant.now().minusSeconds(60));
+        submissionRepository.save(stored);
     }
 }

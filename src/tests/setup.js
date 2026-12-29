@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
-import { afterEach, beforeEach } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 import { cleanup, configure } from '@testing-library/react';
+import { resetSession } from '../services/authSession';
 import { favoritesStore } from '../services/favoritesStore';
 import { localStore } from '../services/localComponentService';
 
@@ -32,10 +33,15 @@ window.scrollTo = () => {};
 beforeEach(() => {
   localStorage.clear();
   document.documentElement.removeAttribute('data-theme');
+  resetSession(); // nobody is signed in at the start of a test
+  favoritesStore.detachAccount();
   favoritesStore.reload();
   localStore.reload();
 });
 
 afterEach(() => {
   cleanup();
+  // A test that pretends to be a server must never leak its fake fetch or API address into the next one.
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });

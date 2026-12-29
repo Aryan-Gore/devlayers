@@ -23,14 +23,14 @@ public class CategoryService {
         this.categories = categories;
     }
 
-    /** All categories with how many published components each has, most popular first. */
+    /** The enabled categories with how many published components each has, most popular first. */
     @Cacheable(cacheNames = "categories", key = "'list'")
     public List<CategoryResponse> list() {
         Map<Long, CategoryStats> stats = new HashMap<>();
         for (CategoryStats row : categories.findStats()) {
             stats.put(row.getCategoryId(), row);
         }
-        return categories.findAllByOrderByNameAsc().stream()
+        return categories.findAllByEnabledTrueOrderByNameAsc().stream()
                 .map(category -> toResponse(category, stats.get(category.getId())))
                 .sorted((a, b) -> {
                     int byPopularity = Long.compare(b.popularity(), a.popularity());
@@ -41,7 +41,7 @@ public class CategoryService {
 
     @Cacheable(cacheNames = "categories", key = "'slug-' + #slug")
     public CategoryResponse getBySlug(String slug) {
-        Category category = categories.findBySlug(slug)
+        Category category = categories.findBySlugAndEnabledTrue(slug)
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
         CategoryStats stats = categories.findStats().stream()
                 .filter(row -> row.getCategoryId().equals(category.getId()))
